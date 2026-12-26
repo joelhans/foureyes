@@ -145,7 +145,7 @@ describe('openSync', () => {
   const pr: PrFile = { url: 'https://github.com/joel/site/pull/7', number: 7, title: 'Why Stet', owner: 'joel', repo: 'site', branch: 'why-stet', path: 'posts/why-stet.md', sha: 'abc', base: 'Opening.\n\nMiddle.\n\nEnd.\n' }
   const hooks = { current: () => ({ state: null, text: null }), remote: () => {}, onStatus: () => {} }
 
-  async function open(machine: 'a' | 'b', local: SyncedState & { pr: PrFile }, text: string) {
+  async function open(machine: 'a' | 'b' | 'c', local: SyncedState & { pr: PrFile }, text: string) {
     on = machine
     const o = (await openSync(setup, local, text, hooks))!
     opened.push(o)
@@ -194,10 +194,16 @@ describe('openSync', () => {
     // A third computer has nothing of it yet: the list names it, and opening it from there gets the text and the PR record.
     on = 'c'
     const listed = (await listSynced(setup)).filter((e) => e.pr.path === pr.path)
-    expect(listed.map((e) => e.identity)).toEqual(['github.com/joel/site#7:posts/why-stet.md'])
+    expect(listed.map((e) => e.identity)).toEqual(['github.com/joel/site@why-stet:posts/why-stet.md'])
     expect(listed[0]!.pr).toEqual({ url: pr.url, number: 7, title: 'Why Stet', owner: 'joel', repo: 'site', branch: 'why-stet', path: 'posts/why-stet.md' })
     const held = await peekSynced(setup, listed[0]!.identity)
     expect(held.text).toBe('Opening, rewritten on the laptop.\n\nMiddle.\n\nEnd, from Linux.\n')
     expect(held.pr).toEqual(pr)
+
+    // Opened there from its branch rather than the PR, it is still the same synced file.
+    const viaBranch: PrFile = { ...pr, number: undefined, url: 'https://github.com/Joel/Site/tree/why-stet', title: 'Joel/Site', owner: 'Joel', repo: 'Site' }
+    const branch = await open('c', { session: null, brief: null, pr: viaBranch, record: false }, held.text!)
+    expect(branch.text).toBe(held.text)
+    expect(branch.state.session!.notes.map((n) => n.id).sort()).toEqual(['linux', 'n1', 'n2'])
   })
 })

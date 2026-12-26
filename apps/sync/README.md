@@ -1,6 +1,6 @@
 # Stet Sync server
 
-Stet Sync keeps a pull request's file the same on every computer you write on: the brief, every pass, point, note and conversation, and edits you haven't committed yet. You run this server yourself. It stores only encrypted data, because each computer encrypts everything before it sends it, and the key never leaves your computers.
+Stet Sync keeps a file you opened from GitHub (from a pull request or a branch) the same on every computer you write on: the brief, every pass, point, note and conversation, and edits you haven't committed yet. You run this server yourself. It stores only encrypted data, because each computer encrypts everything before it sends it, and the key never leaves your computers.
 
 You need a Linux server with Docker, and one of these for HTTPS:
 
@@ -108,7 +108,7 @@ curl -s -o /dev/null -w '%{http_code}\n' \
 
 1. On your first computer, open Settings ▸ Sync. Under **Or set up your first computer**, enter the server's address and the token. Turn on, then Save.
 2. Click **Copy setup code**. On each other computer, paste it in Settings ▸ Sync under **Join from another computer**. Turn on, then Save.
-3. On each other computer, open File ▸ Open PR…. Under **Synced files** it lists every file you sync; pick one and it opens as the last computer left it, uncommitted edits and all. After that it's in Open Recent, and the footer says whether it has synced.
+3. On each other computer, open File ▸ Open from GitHub…. Under **Synced files** it lists every file you sync; pick one and it opens as the last computer left it, uncommitted edits and all. After that it's in Open Recent, and the footer says whether it has synced.
 
 The setup code holds the key to everything you sync, so keep it like a password. If you lose it and every computer, nobody can read what the server holds, though each computer keeps its own copy.
 
@@ -133,7 +133,7 @@ docker run -d --name stet-sync --restart unless-stopped \
 
 To change the token, edit `~/stet-sync/env`, run the `docker rm` and `docker run` lines again, then turn sync on again on each computer. What's already synced stays readable, because the encryption key lives on your computers, not the server.
 
-To stop syncing a file, open File ▸ Open PR… and click the trash icon beside it under **Synced files**. Stet deletes it from the server (its text, session, and recorded sittings there), and every computer stops syncing it but keeps its own copy as an ordinary PR file with Save. To sync it again, open it and click **Sync again** in the footer.
+To stop syncing a file, open File ▸ Open from GitHub… and click the trash icon beside it under **Synced files**. Stet deletes it from the server (its text, session, and recorded sittings there), and every computer stops syncing it but keeps its own copy as an ordinary GitHub file with Save. To sync it again, open it and click **Sync again** in the footer.
 
 ## Running it without Docker
 

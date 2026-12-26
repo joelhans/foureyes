@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Check, CircleAlert, Copy, FileText, FolderOpen, GitPullRequest, RotateCcw, Sparkles } from 'lucide-react'
+import { Check, CircleAlert, Copy, FileText, FolderOpen, GitBranch, RotateCcw, Sparkles } from 'lucide-react'
 import { checkLogin, LOGIN_COMMAND, PROVIDERS, type CliLogin, type ProviderId } from '@stet/ai'
 import { platform } from '../platform/index.js'
 import { Wordmark } from './Wordmark.js'
@@ -93,8 +93,8 @@ export function Welcome({ quartet, provider, onPick, onSample, onOpen, onOpenPr,
             </button>
             {onOpenPr && (
               <button className="flex items-center justify-center gap-2 py-2" onClick={onOpenPr}>
-                <GitPullRequest size={14} strokeWidth={2} aria-hidden />
-                Open a PR…
+                <GitBranch size={14} strokeWidth={2} aria-hidden />
+                Open from GitHub…
               </button>
             )}
             <button className={`flex items-center justify-center gap-2 py-2 ${onOpenPr ? 'col-span-2' : ''}`} onClick={onBlank}>

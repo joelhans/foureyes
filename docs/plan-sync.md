@@ -1,6 +1,6 @@
 # Stet Sync
 
-A pull request's file stays the same on every machine the writer turns
+A file opened from GitHub (a pull request's or a branch's) stays the same on every machine the writer turns
 sync on: the brief, every pass, point, note and conversation, the
 recording, and edits not yet committed. Joel's call, Dec 19, 2026, made
 while writing the launch essay on two Macs and a Linux machine. The
@@ -16,8 +16,9 @@ artifact.
 - **The server stores only ciphertext.** Every chunk is sealed with
   AES-256-GCM on the machine, and documents are named by an HMAC of the
   file's identity. The server sees ids, sizes and times.
-- **PR files only.** A PR file has a name that is the same on every
-  machine (owner, repo, PR number, path) and its working copy lives in
+- **GitHub files only.** A file opened from GitHub has a name that is the
+  same on every machine (owner, repo, branch, path, whether it was reached
+  through a PR or its branch) and its working copy lives in
   Stet's data folder, so nothing lands in the repo the draft lives in.
   Local files do not sync.
 - **No sharing, no GitHub transport.** One writer per server.
@@ -38,7 +39,7 @@ server that asks which route to use and sets it up.
   keeps the cursor.
 - A file moved on its branch (Follow the move) starts a new synced
   document under its new path; the old one stays on the server until it
-  is removed from sync (Open PR ▸ Synced files).
+  is removed from sync (Open from GitHub ▸ Synced files).
 - Removing a file deletes it from the server for good. Each machine
   keeps its working copy, session and local recording, but the sittings
   only the server held are gone.

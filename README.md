@@ -23,7 +23,9 @@ Stet reads only when you ask. It uses the `claude` or `codex` CLI you're already
 
 ## Where your draft goes
 
-Your draft goes to Anthropic or OpenAI through the CLI you picked, under that CLI's own terms, and nowhere else. Stet has no server, no account, and no telemetry. Notes, briefs and conversations stay on your computer. Stet itself goes online only to check GitHub for a newer release, and through your `gh` login when you open a pull request or add a GitHub repo as a research source.
+Your draft goes to Anthropic or OpenAI through the CLI you picked, under that CLI's own terms, and nowhere else. Stet has no server, no account, and no telemetry. Notes, briefs and conversations stay on your computer. Stet itself goes online only to check GitHub for a newer release, and through your `gh` login when you work on a file from GitHub or add a GitHub repo as a research source.
+
+Use **File → Open from GitHub…** to paste a repository, branch, folder, Markdown file or open pull request link. Save keeps your changes locally. Commit sends just that file to the selected branch, even if it’s the default branch.
 
 ## Install
 

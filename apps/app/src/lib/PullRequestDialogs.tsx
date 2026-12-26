@@ -1,6 +1,6 @@
-import { useEffect, useState, type RefObject } from 'react'
-import { AlertCircle, ChevronUp, GitPullRequest, Trash2 } from 'lucide-react'
-import { fetchPullRequest, isPrUrl, type PrFile, type PullRequest } from './github.js'
+import { useEffect, useRef, useState, type RefObject } from 'react'
+import { AlertCircle, ChevronUp, GitBranch, GitPullRequest, Trash2 } from 'lucide-react'
+import { branchFiles, branchSource, findGitHub, type PrFile, type GitHubSource, type GitHubFiles, type Repository } from './github.js'
 import { fileNameOf } from './recentStore.js'
 import type { SyncedEntry } from './sync.js'
 import { platform } from '../platform/index.js'
@@ -22,7 +22,7 @@ export function BranchMenu({
   file: PrFile
   status: BranchStatus
   onPull: () => void
-  onOpen: (pr: PullRequest, path: string) => Promise<void>
+  onOpen: (pr: GitHubSource, path: string) => Promise<void>
   onMove: (path: string) => Promise<void>
 }) {
   const [picking, setPicking] = useState<'move' | 'switch' | null>(null)
@@ -43,8 +43,8 @@ export function BranchMenu({
   }
   return (
     <>
-      <button className="quiet-action min-w-0" popoverTarget="branch-actions" title={`#${file.number} ${file.title} · Branch actions`}>
-        <GitPullRequest size={14} className="shrink-0" aria-hidden />
+      <button className="quiet-action min-w-0" popoverTarget="branch-actions" title={file.number ? `#${file.number} ${file.title} · Branch actions` : 'Branch actions'}>
+        {file.number ? <GitPullRequest size={14} className="shrink-0" aria-hidden /> : <GitBranch size={14} className="shrink-0" aria-hidden />}
         <span className="truncate">
           {file.owner}/{file.repo} · {file.branch}
         </span>
@@ -82,7 +82,7 @@ export function BranchMenu({
         ) : (
           <>
             <p className="px-2 font-bold">
-              #{file.number} · {file.title}
+              {file.number && `#${file.number} · `}{file.title}
             </p>
             <p className="px-2 text-xs text-muted">{file.branch}</p>
             <div className="mt-2 grid" role="status">
@@ -125,7 +125,7 @@ export function BranchMenu({
                   void platform.openURL(file.url)
                 }}
               >
-                Open PR on GitHub
+                {file.number ? 'Open PR on GitHub' : 'Open branch on GitHub'}
               </button>
             </div>
           </>
@@ -135,11 +135,7 @@ export function BranchMenu({
   )
 }
 
-/**
- * Paste a pull request's link, pick one of its Markdown files, and Stet pulls it from the PR's branch.
- * With `moving`, the open file is gone from its branch: the dialog lists that PR's files at once, and
- * the one picked is where its work moves.
- */
+/** The branch menu reuses the picker, pinned to the current branch or PR. */
 export function OpenPrDialog({
   onOpen,
   onClose,
@@ -150,7 +146,7 @@ export function OpenPrDialog({
   onRemoveSynced,
   openNow,
 }: {
-  onOpen: (pr: PullRequest, path: string) => Promise<void>
+  onOpen: (pr: GitHubSource, path: string) => Promise<void>
   onClose: () => void
   current?: PrFile
   moving?: boolean
@@ -164,16 +160,20 @@ export function OpenPrDialog({
 }) {
   const gh = platform.commands!
   const [url, setUrl] = useState(current?.url ?? '')
-  const [pr, setPr] = useState<PullRequest | null>(null)
-  /** 'find' while looking up the PR, a file's path while pulling it. */
+  const [repository, setRepository] = useState<Repository | null>(null)
+  const [pr, setPr] = useState<GitHubFiles | null>(null)
+  const [filter, setFilter] = useState('')
+  const active = useRef(true)
   const [busy, setBusy] = useState<string | null>(null)
   const [error, setError] = useState('')
   const [installed, setInstalled] = useState<boolean | undefined>(undefined)
   const [synced, setSynced] = useState<SyncedEntry[] | 'loading' | { error: string } | null>(listSynced && !current ? 'loading' : null)
   useEffect(() => {
+    active.current = true
     void gh.detect('gh').then((v) => setInstalled(v !== null))
-    if (current) void find()
+    if (current) void find(current.number ? undefined : branchSource(current.owner, current.repo, current.branch))
     if (listSynced && !current) void listSynced().then(setSynced, (e) => setSynced({ error: errorText(e) }))
+    return () => { active.current = false }
   }, [])
 
   /** The synced file whose removal is being asked about, then removed. */
@@ -202,67 +202,94 @@ export function OpenPrDialog({
     }
   }
 
-  async function pick(found: PullRequest, path: string) {
+  async function pick(found: GitHubSource, path: string) {
     setBusy(path)
     setError('')
     try {
-      await onOpen(found, path)
+      const { owner, repo, branch, number, title, url } = found
+      await onOpen({ owner, repo, branch, number, title, url }, path)
     } catch (e) {
       setError(errorText(e))
       setBusy(null)
     }
   }
 
-  async function find() {
-    if (!isPrUrl(url)) {
-      setError('Paste the link to a pull request on GitHub, like https://github.com/owner/repo/pull/123.')
-      return
-    }
+  async function find(source?: GitHubSource) {
     setBusy('find')
     setError('')
     setPr(null)
+    setFilter('')
+    if (!source) setRepository(null)
     try {
-      const found = await fetchPullRequest(gh, url)
+      const found = source ? await branchFiles(gh, source) : await findGitHub(gh, url)
+      if (!active.current) return
+      if ('branches' in found) {
+        setRepository(found)
+        setBusy(null)
+        return
+      }
       const files = found.files.filter((f) => f !== current?.path)
       setPr({ ...found, files })
       setBusy(null)
-      // Moving work is the writer's call, even with one file to pick.
-      if (files.length === 1 && !current) await pick(found, files[0]!)
+      if (!current && files.length === 1 && (found.direct || found.number)) await pick(found, files[0]!)
     } catch (e) {
       setError(errorText(e))
       setBusy(null)
     }
   }
 
+  const matches = pr?.files.filter((path) => path.toLowerCase().includes(filter.trim().toLowerCase())) ?? []
   const files =
     pr &&
     (pr.files.length === 0 ? (
-      <Muted>{current ? 'No other Markdown files in this pull request.' : 'This pull request adds or changes no Markdown files.'}</Muted>
+      <Muted>
+        {current
+          ? 'No other Markdown files here.'
+          : pr.number
+            ? 'This pull request adds or changes no Markdown files.'
+            : 'No Markdown files found here.'}
+      </Muted>
     ) : (
-      <ul className="grid gap-1">
-        {pr.files.map((path) => (
-          <li key={path} className="min-w-0">
-            <button
-              className="flex w-full flex-col items-start rounded-xl border-0 bg-wash px-3 py-2.5 text-left hover:bg-accent-soft"
-              disabled={busy !== null}
-              title={path}
-              onClick={() => void pick(pr, path)}
-            >
-              <span className="w-full truncate font-semibold">
-                {busy === path ? `${moving ? 'Moving to' : 'Pulling'} ${fileNameOf(path)}…` : fileNameOf(path)}
-              </span>
-              {path.includes('/') && <span className="w-full truncate text-xs text-muted">{path.slice(0, path.lastIndexOf('/'))}</span>}
-            </button>
-          </li>
-        ))}
-      </ul>
+      <>
+        {pr.files.length > 6 && (
+          <label className="field">
+            <input
+              className="col-span-full"
+              aria-label="Filter files"
+              placeholder="Filter by name or path…"
+              value={filter}
+              onChange={(e) => setFilter(e.target.value)}
+            />
+          </label>
+        )}
+        {!matches.length && <Muted>No matching files.</Muted>}
+        <ul className="stet-scroll grid max-h-[40vh] grid-cols-1 gap-1 overflow-y-auto">
+          {matches.map((path) => (
+            <li key={path} className="min-w-0">
+              <button
+                className="flex w-full flex-col items-start rounded-xl border-0 bg-wash px-3 py-2.5 text-left hover:bg-accent-soft"
+                disabled={busy !== null}
+                title={path}
+                onClick={() => void pick(pr, path)}
+              >
+                <span className="w-full truncate font-semibold">
+                  {busy === path ? `${moving ? 'Moving to' : 'Pulling'} ${fileNameOf(path)}…` : fileNameOf(path)}
+                </span>
+                {path.includes('/') && <span className="w-full truncate text-xs text-muted">{path.slice(0, path.lastIndexOf('/'))}</span>}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </>
     ))
   if (current)
     return (
       <>
         <p className="px-2 font-bold">{moving ? `Where did ${fileNameOf(current.path)} move?` : 'Open another file'}</p>
         <p className="mt-1 mb-3 px-2 text-xs leading-relaxed text-muted">
-          {moving ? 'Your edits, feedback, brief and recording move to the file you choose.' : 'Each file keeps its own drafts, feedback and recording.'}
+          {moving
+            ? 'Your edits, feedback, brief and recording move to the file you choose.'
+            : 'Each file keeps its own drafts, feedback and recording.'}
         </p>
         {busy === 'find' && <Muted>Finding files…</Muted>}
         {error && <ErrorText>{error}</ErrorText>}
@@ -273,7 +300,7 @@ export function OpenPrDialog({
       </>
     )
   return (
-    <Dialog id="open-pr" title="Open from a pull request" onClose={onClose}>
+    <Dialog id="open-pr" title="Open from GitHub" onClose={onClose}>
       {synced === 'loading' && <Muted>Looking for synced files…</Muted>}
       {synced && typeof synced === 'object' && 'error' in synced && <p className="mb-3.5 leading-normal text-caution">Couldn’t list your synced files. {synced.error}</p>}
       {Array.isArray(synced) && synced.length > 0 && (
@@ -293,7 +320,7 @@ export function OpenPrDialog({
                       {entry.identity === openNow && <span className="ml-2 text-xs font-normal text-muted">Open now</span>}
                     </span>
                     <span className="w-full truncate text-xs text-muted">
-                      #{entry.pr.number} {entry.pr.title} · {entry.pr.owner}/{entry.pr.repo}
+                      {entry.pr.number ? `#${entry.pr.number} ${entry.pr.title}` : entry.pr.branch} · {entry.pr.owner}/{entry.pr.repo}
                     </span>
                   </button>
                   {onRemoveSynced && (
@@ -326,12 +353,11 @@ export function OpenPrDialog({
               </li>
             ))}
           </ul>
-          <p className="mt-4 mb-1 font-semibold">Or another pull request</p>
+          <p className="mt-4 mb-1 font-semibold">Or another GitHub link</p>
         </div>
       )}
       <Muted>
-        Stet pulls one Markdown file from the PR's branch and commits your edits back to that branch, through your own <code className={code}>gh</code> login.
-        Nothing is cloned.
+        Paste a link to a repository, branch, Markdown file or pull request. Stet uses your <code className={code}>gh</code> login and saves edits locally until you commit.
       </Muted>
       {installed === false ? (
         <p className="mb-3.5 leading-normal text-caution">
@@ -348,30 +374,36 @@ export function OpenPrDialog({
             void find()
           }}
         >
-          <span>Pull request</span>
+          <span>GitHub link</span>
           <input
             type="text"
             value={url}
-            onChange={(e) => setUrl(e.currentTarget.value)}
-            placeholder="https://github.com/owner/repo/pull/123"
-            aria-label="Pull request link"
+            disabled={busy !== null}
+            onChange={(e) => { setUrl(e.currentTarget.value); setPr(null); setRepository(null); setError('') }}
+            placeholder="https://github.com/owner/repo"
+            aria-label="GitHub link"
             spellCheck={false}
             autoFocus
           />
           <button className={primary} type="submit" disabled={busy !== null || url.trim() === ''}>
-            {busy === 'find' ? 'Finding…' : 'Find files'}
+            {busy === 'find' ? 'Looking on GitHub…' : busy ? 'Opening…' : 'Continue'}
           </button>
         </form>
+      )}
+      {repository && (
+        <label className="field">
+          <span>Branch</span>
+          <select className="col-span-2 min-w-0 rounded-md border border-line bg-bg px-2 py-1.5" disabled={busy !== null} value={pr?.branch ?? ''} onChange={e => void find(branchSource(repository.owner, repository.repo, e.target.value))}>
+            <option value="" disabled>Choose a branch…</option>
+            {repository.branches.map(name => <option key={name} value={name}>{name}</option>)}
+          </select>
+        </label>
       )}
       {error && <ErrorText>{error}</ErrorText>}
       {pr && (
         <>
-          <p className="mt-4 mb-1 font-semibold">
-            #{pr.number} {pr.title}
-          </p>
-          <Muted className="mb-2">
-            on <code className={code}>{pr.branch}</code> in {pr.owner}/{pr.repo}
-          </Muted>
+          {pr.number && <p className="mt-4 mb-1 font-semibold">#{pr.number} {pr.title}</p>}
+          {!repository && <Muted className="mb-2 break-all">{pr.owner}/{pr.repo} · {pr.branch}</Muted>}
           {files}
         </>
       )}
@@ -405,7 +437,7 @@ export function CommitDialog({ file, onCommit, onClose }: { file: PrFile; onComm
     return (
       <Dialog id="commit" title="Committed" onClose={onClose}>
         <Muted>
-          {fileNameOf(file.path)} is on <code className={code}>{file.branch}</code>, in pull request #{file.number}.
+          {fileNameOf(file.path)} is on <code className={code}>{file.branch}</code>{file.number && `, in pull request #${file.number}`}.
         </Muted>
         <Footer>
           <button onClick={() => void platform.openURL(committed)}>View on GitHub</button>
@@ -418,7 +450,7 @@ export function CommitDialog({ file, onCommit, onClose }: { file: PrFile; onComm
   }
 
   return (
-    <Dialog id="commit" title="Commit to the pull request" onClose={onClose}>
+    <Dialog id="commit" title={file.number ? 'Commit to the pull request' : 'Commit to the branch'} onClose={onClose}>
       <Muted>
         Saves, then commits <code className={code}>{file.path}</code> to <code className={code}>{file.branch}</code> in {file.owner}/{file.repo}.
       </Muted>

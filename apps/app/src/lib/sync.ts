@@ -17,7 +17,15 @@ import type { Point } from '@stet/core'
 import { merge3 } from './merge.js'
 
 /** What a file is on every machine: the PR and the file's path in it, never a path on this computer. */
-export const identityOf = (pr: Pick<PrFile, 'owner' | 'repo' | 'number' | 'path'>): string => `github.com/${pr.owner}/${pr.repo}#${pr.number}:${pr.path}`
+/**
+ * A synced file's name on every machine: the branch it commits to and its
+ * path, so the same file opened from a pull request on one machine and from
+ * its branch on another is one document. GitHub ignores case in owner and repo.
+ */
+export const identityOf = (pr: Pick<PrFile, 'owner' | 'repo' | 'branch' | 'path'>): string => `github.com/${pr.owner}/${pr.repo}`.toLowerCase() + `@${pr.branch}:${pr.path}`
+
+/** The name a PR file synced under before files could come from a branch; its row leaves the index once it syncs by branch. */
+const prIdentityOf = (pr: Pick<PrFile, 'owner' | 'repo' | 'number' | 'path'>): string | null => (pr.number ? `github.com/${pr.owner}/${pr.repo}#${pr.number}:${pr.path}` : null)
 
 /** What syncs besides the text. A part this machine has nothing for is null. */
 export interface SyncedState {
@@ -212,7 +220,8 @@ export async function indexFile(setup: SyncSetup | null | undefined, pr: PrFile,
   if (!setup) return
   const { sha: _sha, base: _base, ...named } = pr
   const entry: SyncedEntry = { identity: identityOf(pr), pr: named, at: new Date().toISOString() }
-  const gone = drop ? { [`file/${identityOf(drop)}`]: '' } : {}
+  const legacy = prIdentityOf(pr)
+  const gone = { ...(drop ? { [`file/${identityOf(drop)}`]: '' } : {}), ...(legacy ? { [`file/${legacy}`]: '' } : {}) }
   await withIndex(setup, (f) => f.write(gone, { [`file/${entry.identity}`]: JSON.stringify(entry) })).catch((e) => console.error('sync index', e))
 }
 

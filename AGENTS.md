@@ -742,11 +742,15 @@ A writing tool where AI critiques and questions but never writes.
   in the app's data folder so it keeps its notes like any file), Open a
   draft, or a blank page.
   Sync (`lib/sync.ts`, Settings ▸ Sync, `docs/plan-sync.md`): with a Stet
-  Sync server set, a PR file (only those: a local file has no name that
-  is the same on every machine) is the same on every machine the writer
+  Sync server set, a file opened from GitHub, by its PR or its branch
+  (only those: a local file has no name that is the same on every machine), is the same on every machine the writer
   turns sync on: the session, brief, PR record, the recording switch, and
   the working copy's text including uncommitted edits. A file is known by
-  `identityOf` (`github.com/owner/repo#number:path`). `flatten` turns the
+  `identityOf` (`github.com/owner/repo@branch:path`, owner and repo in
+  lower case), so a file opened from its PR on one machine and its branch
+  on another is one document; a file synced under its old PR name
+  (`#number:path`) starts a new document under this one, its first machine
+  joining what it kept, and its old row leaves the list. `flatten` turns the
   state into entities (`note/…`, `pass/…`, `point/<pass>/…`, `order/…`
   for the order a machine last gave a list, `msg/<thread>/<id>`,
   `draft/<n>`, `field/…`, `brief`, `pr`, `record`); messages get an `id`
@@ -768,7 +772,7 @@ A writing tool where AI critiques and questions but never writes.
   also go to the file's log, and Export Session… joins every machine's
   sittings (`mergeRecordings`). Each synced file is listed in one more
   sealed document, the index (`stet:files`, `indexFile`, `listSynced`), so
-  Open PR offers "Synced files" (the open one marked "Open now"): picking one on a machine
+  Open from GitHub offers "Synced files" (the open one marked "Open now"): picking one on a machine
   that never had it makes the working copy from what sync holds
   (`peekSynced`, `openSynced` in App), the text and PR record included.
   Each row's trash icon removes that file from sync after asking once
