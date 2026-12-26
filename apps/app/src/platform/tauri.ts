@@ -22,6 +22,7 @@ const baseName = (path: string) => path.split(/[\\/]/).pop() ?? path
 const store = new LazyStore('stet.json')
 
 const jsonStore: KeyValueStore = {
+  keys: () => store.keys(),
   async get(key) {
     return (await store.get<string>(key)) ?? null
   },

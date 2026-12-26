@@ -2,6 +2,9 @@ import type { KeyValueStore, OpenedFile, Platform } from './index.js'
 
 function localStore(prefix: string): KeyValueStore {
   return {
+    async keys() {
+      return Object.keys(localStorage).filter(k => k.startsWith(prefix)).map(k => k.slice(prefix.length))
+    },
     async get(key) {
       return localStorage.getItem(prefix + key)
     },

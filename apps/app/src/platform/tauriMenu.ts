@@ -52,7 +52,7 @@ export function tauriMenu(): AppMenu {
   async function build(): Promise<Live> {
     const commit = await MenuItem.new({ ...item('Commit to Branch…', 'CmdOrCtrl+Shift+C', (a) => a.commit()), enabled: false })
     const pull = await MenuItem.new({ ...item('Pull from Branch', undefined, (a) => a.pullPr()), enabled: false })
-    const onGitHub = await MenuItem.new({ ...item('Open PR on GitHub', undefined, (a) => a.openPrOnGitHub()), enabled: false })
+    const onGitHub = await MenuItem.new({ ...item('View on GitHub', undefined, (a) => a.openPrOnGitHub()), enabled: false })
     const pane = await MenuItem.new({ ...item('Earlier Draft', 'CmdOrCtrl+Shift+D', (a) => a.pane()), enabled: false })
     const exportSession = await MenuItem.new({ ...item('Export Session…', undefined, (a) => a.exportSession()), enabled: false })
     const recent = await Submenu.new({ text: 'Open Recent', enabled: false, items: [] })
@@ -65,7 +65,7 @@ export function tauriMenu(): AppMenu {
       items: [
         item('New', 'CmdOrCtrl+N', (a) => a.newDraft()),
         item('Open…', 'CmdOrCtrl+O', (a) => a.open()),
-        item('Open PR…', 'CmdOrCtrl+Shift+O', (a) => a.openPr()),
+        item('Open from GitHub…', 'CmdOrCtrl+Shift+O', (a) => a.openPr()),
         recent,
         sep,
         item('Save', 'CmdOrCtrl+S', (a) => a.save()),

@@ -77,7 +77,7 @@ import { preambleEnd } from './editor/preamble.js'
 import { DraftPane } from './lib/DraftPane.js'
 import { briefKey, currentPoint, DEFAULT_DEPTH, fileKey, loadSession, newPass, passTarget, readKey, reanchor, saveSession, TALK_KEY, moveSession, type ShapePass } from './lib/sessionStore.js'
 import { fileNameOf, forgetRecent, loadRecent, rememberRecent, shortDir, type RecentFile } from './lib/recentStore.js'
-import { commitFile, fetchFile, findRename, type PrFile, type PullRequest } from './lib/github.js'
+import { commitFile, fetchFile, findRename, type PrFile, type GitHubSource } from './lib/github.js'
 import { forgetPrFile, loadPrFile, savePrFile, workingCopyPath } from './lib/prStore.js'
 import { BranchMenu, CommitDialog, OpenPrDialog, type BranchStatus } from './lib/PullRequestDialogs.js'
 import { Dialog, Footer, Muted, primary } from './lib/Dialog.js'
@@ -429,15 +429,19 @@ export function App() {
     setUncommitted(pr !== null && view.current?.state.doc.toString() !== pr.base)
   }
 
-  /** Pull a file from a pull request into its working copy and open it. */
-  async function openPr(pr: PullRequest, path: string) {
+  /** Pull a file from GitHub into its working copy and open it. */
+  async function openPr(pr: GitHubSource, path: string) {
     const files = platform.files!
     const local = await workingCopyPath({ ...pr, path })
     // Already open: nothing to pull over it, only the branch to check.
     if (local === latest.current.file && latest.current.prFile) {
+      const next = { ...latest.current.prFile, ...pr }
+      await savePrFile(local, next)
+      setPrFile(next)
+      latest.current.prFile = next
       setShowOpenPr(false)
       if (showWelcome) closeWelcome()
-      void checkPr(local, latest.current.prFile)
+      void checkPr(local, next)
       return
     }
     const saved = await loadPrFile(local)
@@ -453,8 +457,9 @@ export function App() {
     if (remote) {
       await files.mkdir(local.slice(0, local.length - fileNameOf(local).length))
       await files.write(local, remote.text)
-      const { url, number, title, owner, repo, branch } = pr
-      await savePrFile(local, { url, number, title, owner, repo, branch, path, sha: remote.sha, base: remote.text })
+      await savePrFile(local, { ...pr, path, sha: remote.sha, base: remote.text })
+    } else if (saved) {
+      await savePrFile(local, { ...saved, ...pr })
     }
     if (!(await openPath(local))) throw new Error(`Could not open the working copy at ${local}.`)
     setShowOpenPr(false)
@@ -608,7 +613,7 @@ export function App() {
     const v = view.current
     const pr = latest.current.prFile
     const path = latest.current.file
-    if (!v || !pr) throw new Error('No pull request file is open.')
+    if (!v || !pr) throw new Error('No GitHub file is open.')
     if (hasConflictMarks(v.state.doc.toString()))
       throw new Error(`The draft still shows both versions where you and ${pr.branch} changed the same passage. Pick yours, theirs, or both in each, then commit.`)
     await save()
@@ -2226,7 +2231,7 @@ export function App() {
           <div className="grid" onClick={(e) => e.currentTarget.parentElement?.hidePopover()}>
             <button onClick={() => void newDraft()}>New draft</button>
             <button onClick={() => void open()}>Open…</button>
-            {platform.commands && platform.files && <button onClick={() => setShowOpenPr(true)}>Open PR…</button>}
+            {platform.commands && platform.files && <button onClick={() => setShowOpenPr(true)}>Open from GitHub…</button>}
             <button onClick={() => void save()}>Save</button>
             <button onClick={() => setShowSettings(true)}>Settings…</button>
           </div>

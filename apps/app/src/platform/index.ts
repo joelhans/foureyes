@@ -123,6 +123,7 @@ export interface AppMenu {
 }
 
 export interface KeyValueStore {
+  keys(): Promise<string[]>
   get(key: string): Promise<string | null>
   set(key: string, value: string): Promise<void>
   delete(key: string): Promise<void>
