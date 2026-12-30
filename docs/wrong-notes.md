@@ -28,6 +28,20 @@ Quoted span: "…"
 
 Why: bucket, then a sentence.
 
+### 2026-12-30 · I am just a writer · Line · clarity
+
+> 64 words in one sentence. Where does the reader get to breathe?
+
+Quoted span: the sentence beginning “Within that community I found a handful
+of readers who enjoyed my work” (Draft 2; excerpt from the screenshot).
+
+Why: nitpick, taste. The offline check flags sentences over 35 words and
+paragraphs over 150. It names no place where the reader lost the thread.
+The nearby note about who felt the camaraderie identified a specific
+ambiguity. Keep that distinction: a long sentence can carry a deliberate
+rhythm. Test a clear long sentence beside a short one with a confusing
+referent. Only the latter needs a clarity note. See [style coaching](feature-requests.md).
+
 ### 2026-11-14 · product launch post · line · clarity
 
 > In the opening line, readers can't picture what it means for words to
