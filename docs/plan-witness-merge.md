@@ -1,8 +1,8 @@
-# Land Witness, then work on main
+# Witness, Sync and Replay in 0.10.0
 
-Land the writing environment on its own. Keep the next UX pass, sync,
-replay, the rename and the release separate. A merge does not publish an
-update. Keep main ready for a patch release while the follow-ups land.
+Decision, Dec 30: merge the three together on main and prepare a draft
+release. Keep publication, the possible rename and the next UX pass
+separate. Reserve 1.0 for editorial improvements informed by public use.
 
 ## What would land
 
@@ -20,30 +20,30 @@ copy, never by opening newer app data with an older build.
 
 ## Before moving main
 
-1. Fetch both tips again. If main moved, integrate it into Witness and
-   rerun the checks on the resulting tree. Preserve the shared history so
-   `sync` can take the changes without replaying the redesign.
+1. Fetch main, sync and Witness. Keep the shared history by integrating
+   sync and the remaining Witness docs, then check the combined tree.
 2. Run `pnpm check`, `pnpm test` and both `@stet/app` and `@stet/site`
    builds. These passed on the Dec 30 candidate. Run the locked Rust
    clippy and test commands in `.github/workflows/checks.yml` on a machine
    with the native dependencies. A push to Witness does not run them.
-3. On macOS, try a clean launch and a copy of a 0.9.1 profile. Check the
+
+## Before publishing
+
+1. On macOS, try a clean launch and a copy of a 0.9.1 profile. Check the
    Dock icon, menu shortcuts, local save/reopen, remembered position in
    Write/Shape/Line, earlier drafts, notes, brief and recording. Open an
    old PR file by branch link and verify uncommitted edits and history
    survive. Check conflict resolution and undo on a throwaway branch.
-4. Prioritize the [scroll jump](ux-hiccups.md). If ordinary editing on
-   Witness reproducibly loses the writer’s place, fix that before landing.
-   If it only reproduces with sync, fix it there. Don’t hold the whole
-   branch for the later recording review. Block on lost work or a broken
+2. Prioritize the [scroll jump](ux-hiccups.md). If ordinary editing on
+   Witness reproducibly loses the writer’s place, fix that before publishing.
+   Check cross-machine edits and recording continuity on disposable drafts.
+   Block on lost work or a broken
    upgrade, save, or commit path.
 
 ## Landing and follow-through
 
-With Joel’s approval, fast-forward main to the verified tip if ancestry
-still permits, push and watch the main checks, including Rust. No tag or
-release. Branch new fixes from main. Bring main into sync before evaluating
-it separately, including cross-machine edits and recording continuity.
+Branch new fixes from main. Keep the release in draft while Joel writes
+the notes and decides on the name.
 
 Use the forthcoming recording for a separate pass against the
 [UX log](ux-hiccups.md), [Line example](wrong-notes.md) and

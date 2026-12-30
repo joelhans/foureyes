@@ -19,11 +19,13 @@ You can also paste someone else's review. Stet splits it into their points, in t
 
 When feedback asks for a different piece rather than fixes, start a new draft. The last one stays beside you, read only, while you rewrite; then Stet reads the new draft against the old one and the feedback: what it answered, what it lost, and what's new.
 
-Stet reads only when you ask. It uses the `claude` or `codex` CLI you're already logged into, so it runs on your Claude or ChatGPT plan and never stores a token.
+Stet reads only when you ask. It uses the `claude` or `codex` CLI you're already logged into, so it runs on your Claude or ChatGPT plan without storing your model credentials.
 
 ## Where your draft goes
 
-Your draft goes to Anthropic or OpenAI through the CLI you picked, under that CLI's own terms, and nowhere else. Stet has no server, no account, and no telemetry. Notes, briefs and conversations stay on your computer. Stet itself goes online only to check GitHub for a newer release, and through your `gh` login when you work on a file from GitHub or add a GitHub repo as a research source.
+Your draft goes to Anthropic or OpenAI through the CLI you picked, under that CLI's own terms. Stet has no telemetry and requires no Stet account. It checks GitHub for updates and uses your `gh` login for GitHub files and research repositories.
+
+If you enable Stet Sync, Stet encrypts files opened from GitHub, including uncommitted edits, notes, briefs, conversations and session recordings, before sending them to your own server. Files opened from disk don't sync.
 
 Use **File → Open from GitHub…** to paste a repository, branch, folder, Markdown file or open pull request link. Save keeps your changes locally. Commit sends just that file to the selected branch, even if it’s the default branch.
 

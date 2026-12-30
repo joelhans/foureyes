@@ -351,7 +351,7 @@ export function SettingsPage({ settings, onSave, onClose, fileName, onResetFile,
                       <span className="font-semibold">Record this session</span>
                       <Muted className="mb-0">
                         Keeps every edit to the draft as you make it (typing, pasting, undoing), what you copy in Stet, and every read and reply with exactly
-                        what Stet was sent and what came back, on this computer. File ▸ Export Session… saves it as one file. Nothing is sent anywhere.
+                        what Stet was sent and what came back. If you sync this file, its recording syncs too. File ▸ Export Session… saves a copy.
                       </Muted>
                     </div>
                   </label>
@@ -852,8 +852,8 @@ function SyncFields({ sync, saved, onChange }: { sync: SyncSetup | undefined; sa
   return (
     <>
       <Muted>
-        Keeps a pull request's file the same on every computer you write on: the brief, every pass, point, note and conversation, and edits you have not committed yet. Everything is encrypted on this computer before it goes to
-        your own Stet Sync server, which stores only what it cannot read. Files outside a pull request stay on this computer.
+        Syncs files opened from GitHub across your computers, including uncommitted edits, briefs, passes, notes, conversations and recordings.
+        Stet encrypts them on this computer before sending them to your own Stet Sync server. Files opened from disk don’t sync.
       </Muted>
       {!platform.files ? (
         <Muted>Sync works in the desktop app.</Muted>
