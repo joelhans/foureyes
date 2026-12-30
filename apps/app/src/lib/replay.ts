@@ -4,21 +4,21 @@
  * session holds. Pure; the viewer is `ReplayPage.tsx`.
  *
  * What it shows is evidence of a process, never proof: the writer's computer
- * wrote the log, and it covers only what happened in Stet.
+ * wrote the log, and it covers only what happened in Foureyes.
  */
 import { Text } from '@codemirror/state'
 import { applyChanges, chainStart, linkHash, splice, type Change, type CopySource, type EditEntry } from './recorder.js'
 
 /**
  * Where a stretch of the draft came from. `start`: there when recording
- * began. `typed`: typed (or deleted around) in Stet. `moved`, `model`,
+ * began. `typed`: typed (or deleted around) in Foureyes. `moved`, `model`,
  * `outside`: pasted or dropped, and found in the writer's own text, in a
  * model's output, or in neither. `restored`: brought back by undo or redo.
- * `disk`: the file changed outside Stet, or a branch was merged in.
+ * `disk`: the file changed outside Foureyes, or a branch was merged in.
  * `unlogged`: the draft changed with no edit in the log (an older
- * recording, changes made while Stet was not recording, or text synced from
+ * recording, changes made while Foureyes was not recording, or text synced from
  * a computer whose log is not here). `other`: an edit with no kind. Text
- * that Stet Sync brought from another computer keeps the origin it has there.
+ * that Foureyes Sync brought from another computer keeps the origin it has there.
  */
 export type Origin = 'start' | 'typed' | 'moved' | 'model' | 'outside' | 'restored' | 'disk' | 'unlogged' | 'other'
 
@@ -35,7 +35,7 @@ export interface Paste {
   draft: number
   text: string
   kind: 'moved' | 'model' | 'outside'
-  /** The writer copied it in Stet beforehand, from here. */
+  /** The writer copied it in Foureyes beforehand, from here. */
   copied?: CopySource
   /** Where the writer's own text held it: this draft, an earlier one, or something deleted earlier. */
   within?: 'draft' | 'earlier' | 'deleted'
@@ -49,7 +49,7 @@ export interface Step {
   sitting: number
   draft: number
   /**
-   * The edit's kind (`input.type`, `input.paste`, `undo`…, `sync` for Stet Sync bringing in another computer's text),
+   * The edit's kind (`input.type`, `input.paste`, `undo`…, `sync` for Foureyes Sync bringing in another computer's text),
    * `draft` for a draft's text taken whole, `open` for a sitting opening on text another sitting has, `unlogged` for
    * a change no edit explains.
    */
@@ -296,7 +296,7 @@ export async function replay(raw: string): Promise<Replay> {
   }
 
   // Then the sittings play together, in time. Each keeps its own copy of the draft; text one brings in from another
-  // through Stet Sync takes the marks it has there.
+  // through Foureyes Sync takes the marks it has there.
   const state: State = new Map()
   const checkpoints: State[] = []
   const active: (number | undefined)[] = sittings.map(() => undefined)

@@ -61,7 +61,7 @@ describe('flatten and unflatten', () => {
     a.write({}, start)
     const b = SyncDoc.load(a.save())
     const base = session()
-    // Laptop: replies in the talk and closes point a. Linux box, at the same time: replies too, and Stet raised a note.
+    // Laptop: replies in the talk and closes point a. Linux box, at the same time: replies too, and Foureyes raised a note.
     const onA = session({
       discussions: { talk: [...base.discussions.talk!, msg('writer', 'Cut the history?', '2026-12-19T11:00:00.000Z')] },
       passes: [{ ...base.passes[0]!, points: [point('c'), point('a', 'done'), point('b')] }],
@@ -143,7 +143,7 @@ describe('openSync', () => {
   })
 
   const setup = { url: 'https://sync.test', token: 'token-token-token', secret: toBase64Url(newSecret()) }
-  const pr: PrFile = { url: 'https://github.com/joel/site/pull/7', number: 7, title: 'Why Stet', owner: 'joel', repo: 'site', branch: 'why-stet', path: 'posts/why-stet.md', sha: 'abc', base: 'Opening.\n\nMiddle.\n\nEnd.\n' }
+  const pr: PrFile = { url: 'https://github.com/joel/site/pull/7', number: 7, title: 'Why Foureyes', owner: 'joel', repo: 'site', branch: 'why-stet', path: 'posts/why-stet.md', sha: 'abc', base: 'Opening.\n\nMiddle.\n\nEnd.\n' }
   const hooks = { current: () => ({ state: null, text: null }), remote: () => {}, onStatus: () => {} }
 
   async function open(machine: 'a' | 'b' | 'c', local: SyncedState & { pr: PrFile }, text: string) {
@@ -252,7 +252,7 @@ describe('openSync', () => {
     on = 'c'
     const listed = (await listSynced(setup)).filter((e) => e.pr.path === pr.path)
     expect(listed.map((e) => e.identity)).toEqual(['github.com/joel/site@why-stet:posts/why-stet.md'])
-    expect(listed[0]!.pr).toEqual({ url: pr.url, number: 7, title: 'Why Stet', owner: 'joel', repo: 'site', branch: 'why-stet', path: 'posts/why-stet.md' })
+    expect(listed[0]!.pr).toEqual({ url: pr.url, number: 7, title: 'Why Foureyes', owner: 'joel', repo: 'site', branch: 'why-stet', path: 'posts/why-stet.md' })
     const held = await peekSynced(setup, listed[0]!.identity)
     expect(held.text).toBe('Opening, rewritten on the laptop.\n\nMiddle.\n\nEnd, from Linux.\n')
     expect(held.pr).toEqual(pr)

@@ -125,7 +125,7 @@ jobs:
           projectPath: apps/app
           args: ${{ matrix.args }}
           tagName: ${{ env.TAG }}
-          releaseName: ${{ env.TAG && format('Stet {0}', env.TAG) || '' }}
+          releaseName: ${{ env.TAG && format('Foureyes {0}', env.TAG) || '' }}
           releaseDraft: true
           includeUpdaterJson: false
       - uses: actions/upload-artifact@v4

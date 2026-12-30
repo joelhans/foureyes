@@ -64,7 +64,7 @@ describe('talkTurn', () => {
         expect(input[0]!.content).toContain('Explain the tradeoff.')
         expect(input[0]!.content).toContain(DOC.trim())
         expect(input[1]!.content).toContain('About this passage of Draft 2')
-        expect(input[2]!.content).toBe('Build the passes here in Stet.')
+        expect(input[2]!.content).toBe('Build the passes here in Foureyes.')
         if (schema.name === 'talk_reply') return { plan: true, reply: '' }
         return {
           passes: ['Opening', 'Evidence', 'Close', 'Cleanup', 'Overflow'].map((label) => ({
@@ -78,7 +78,7 @@ describe('talkTurn', () => {
       rewrite: { before: 'We tried daily standups.', beforeN: 2, afterN: 3, answers: [{ kind: 'person', name: 'Sam', said: 'Explain the tradeoff.' }] },
       transcript: [
         { role: 'writer', text: 'Keep this idea.', about: { draft: 2, quote: 'daily standups' } },
-        { role: 'writer', text: 'Build the passes here in Stet.' },
+        { role: 'writer', text: 'Build the passes here in Foureyes.' },
       ],
     })
     expect(calls).toEqual(['talk_reply', 'plan'])

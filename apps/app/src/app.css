@@ -1,7 +1,7 @@
 @import 'tailwindcss';
 
 /*
- * Stet looks like paper and ink. The one color is the reader's: it marks
+ * Foureyes looks like paper and ink. The one color is the reader's: it marks
  * every place the critic has been (pins, dots, counts, the writer's own
  * replies) and nothing else. Swap `--color-accent` to try another; the
  * soft and deep variants follow from it in oklch.
@@ -328,7 +328,7 @@
   background: var(--color-accent);
   border-radius: 100%;
 }
-.canvas header .quiet-action > [aria-label^='Stet'], .brand {
+.canvas header .quiet-action > [aria-label^='Foureyes'], .brand {
   transform: scale(1.42);
   transform-origin: left;
   margin-right: 16px;
@@ -578,7 +578,7 @@
   border-radius: 0 0 var(--radius-md) var(--radius-md);
   background: var(--color-wash);
 }
-/* The Ask Stet chip under a selection (editor/ask.ts). */
+/* The Ask Foureyes chip under a selection (editor/ask.ts). */
 .stet-ask button {
   display: inline-flex;
   align-items: center;

@@ -6,11 +6,11 @@ import { platform, type ContextItem } from '../platform/index.js'
 const mac = typeof navigator !== 'undefined' && navigator.userAgent.includes('Mac')
 
 /**
- * Stet's own right-click menu in a draft, in place of the system's, whose
+ * Foureyes's own right-click menu in a draft, in place of the system's, whose
  * Writing Tools (Proofread, Rewrite) would put model text in the draft.
  * Option-right-click on macOS, Shift elsewhere, still opens the system menu
  * whole: spelling suggestions, Look Up, Translate, Speech, Services. `ask` is the same
- * getter the "Ask Stet" chip reads; null while asking is off.
+ * getter the "Ask Foureyes" chip reads; null while asking is off.
  */
 export function contextMenuExtension(ask: () => ((quote: string) => void) | null): Extension {
   return EditorView.domEventHandlers({
@@ -29,7 +29,7 @@ export function contextMenuExtension(ask: () => ((quote: string) => void) | null
       const asking = quote ? ask() : null
       const editable = !view.state.readOnly
       const items: ContextItem[] = [
-        ...(asking ? [{ text: 'Ask Stet about this passage', run: () => asking(quote) }, 'separator' as const] : []),
+        ...(asking ? [{ text: 'Ask Foureyes about this passage', run: () => asking(quote) }, 'separator' as const] : []),
         ...(editable ? (['cut', 'copy', 'paste'] as const) : (['copy'] as const)),
         'selectAll',
         'separator',

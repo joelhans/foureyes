@@ -56,19 +56,19 @@ export function WriteChorus({ awake, onToggle, quartet, ...thread }: Props) {
   }, [awake, onToggle])
 
   return (
-    <aside id="wake" data-mode={awake ? 'open' : phase} aria-label="Ask Stet in Write">
+    <aside id="wake" data-mode={awake ? 'open' : phase} aria-label="Ask Foureyes in Write">
       <button
         ref={trigger}
         className="witness wake-button"
         data-state={awake && (thread.busy || thread.researching) ? 'reading' : 'still'}
         aria-expanded={awake}
-        aria-label={awake ? 'Let Stet sleep' : 'Ask Stet'}
+        aria-label={awake ? 'Let Foureyes sleep' : 'Ask Foureyes'}
         onClick={onToggle}
         onFocus={e => { if (e.target.matches(':focus-visible')) setPhase('hover') }}
         onBlur={() => setPhase('sleep')}
       >
         {quartet.map(r => <Eye key={r.name} reader={r} look={r.look} />)}
-        <span className="hint">Ask Stet</span>
+        <span className="hint">Ask Foureyes</span>
       </button>
       <div ref={panel} className="wake-panel" inert={!awake}>
         <button className="quiet-action close" onClick={onToggle} aria-label="Close conversation" title="Close (Esc)"><X size={18} /></button>

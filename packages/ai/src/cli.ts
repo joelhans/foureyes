@@ -52,7 +52,7 @@ export function createClaudeCliClient(runner: CommandRunner, opts: { model?: str
   }
 }
 
-/** A CLI failure the writer fixes outside Stet: the login ended, or the plan's usage ran out. */
+/** A CLI failure the writer fixes outside Foureyes: the login ended, or the plan's usage ran out. */
 export const SIGNED_OUT = 'signed_out'
 export const USAGE_LIMIT = 'usage_limit'
 
@@ -100,7 +100,7 @@ export function failureLabel(e: unknown): string {
   return 'Read failed'
 }
 
-/** Where a CLI stands before Stet asks it to read: installed or not, and signed in or not. */
+/** Where a CLI stands before Foureyes asks it to read: installed or not, and signed in or not. */
 export interface CliLogin {
   /** The version it reports, or null when it is not installed. */
   version: string | null
@@ -125,7 +125,7 @@ export async function checkLogin(runner: CommandRunner, program: 'claude' | 'cod
   return { version, ...parseLoginStatus(res) }
 }
 
-/** How far ahead of a login's end Stet starts warning. Claude's own warning starts at ten days, too early to be news. */
+/** How far ahead of a login's end Foureyes starts warning. Claude's own warning starts at ten days, too early to be news. */
 export const LOGIN_WARN_DAYS = 3
 
 /**
@@ -136,7 +136,7 @@ export const LOGIN_WARN_DAYS = 3
 export function loginWarning(program: 'claude' | 'codex', login: CliLogin, now: Date): string | null {
   const name = program === 'claude' ? 'Claude Code' : 'Codex'
   const fix = `Run \`${LOGIN[program]}\` in a terminal`
-  if (login.signedIn === false) return `You're signed out of ${name}, so Stet can't read. ${fix} to sign back in.`
+  if (login.signedIn === false) return `You're signed out of ${name}, so Foureyes can't read. ${fix} to sign back in.`
   if (!login.expiresAt) return null
   const ends = new Date(login.expiresAt)
   if (Number.isNaN(ends.getTime())) return null

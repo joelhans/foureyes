@@ -15,7 +15,7 @@ export interface SettingsPageProps {
   onClose: () => void
   /** The open file, or null when the draft has never been saved. */
   fileName: string | null
-  /** Forget everything Stet keeps about the open file: every draft, pass, note, and conversation. The text and the brief stay. */
+  /** Forget everything Foureyes keeps about the open file: every draft, pass, note, and conversation. The text and the brief stay. */
   onResetFile: () => void
   /** Whether this file's session is recorded for export; null where nothing can be recorded (the browser build). */
   recording: boolean | null
@@ -192,7 +192,7 @@ export function SettingsPage({ settings, onSave, onClose, fileName, onResetFile,
             {category === 'model' && (
               <Section title="Model">
                 <Muted>
-                  The model reads and asks. It never writes. Stet runs the Claude Code or Codex login you already have; without one, only the offline checks
+                  The model reads and asks. It never writes. Foureyes runs the Claude Code or Codex login you already have; without one, only the offline checks
                   run.
                 </Muted>
 
@@ -216,7 +216,7 @@ export function SettingsPage({ settings, onSave, onClose, fileName, onResetFile,
 
                 {detected[preset.program] === null ? (
                   <Muted>
-                    Install {preset.program} and log in once from a terminal; Stet runs it for you after that.{' '}
+                    Install {preset.program} and log in once from a terminal; Foureyes runs it for you after that.{' '}
                     <a className="text-accent" href={preset.helpURL} target="_blank" rel="noreferrer">
                       How to install
                     </a>
@@ -300,7 +300,7 @@ export function SettingsPage({ settings, onSave, onClose, fileName, onResetFile,
                 <WitnessPicker value={draft.quartet} onChange={(quartet) => setDraft({ ...draft, quartet })} />
                 {platform.setDockIcon && (
                   <label className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4">
-                    <span><strong>In your Dock</strong><span className="block text-xs text-muted">While Stet is running on this Mac.</span></span>
+                    <span><strong>In your Dock</strong><span className="block text-xs text-muted">While Foureyes is running on this Mac.</span></span>
                     <select value={draft.dockReader ?? ''} onChange={e => setDraft({ ...draft, dockReader: draft.quartet.find(r => r.name === e.target.value)?.name })}>
                       <option value="">Original</option>
                       {draft.quartet.map(r => <option key={r.name} value={r.name}>{r.name} · {r.look}</option>)}
@@ -330,7 +330,7 @@ export function SettingsPage({ settings, onSave, onClose, fileName, onResetFile,
                 {confirmingReset ? (
                   <div className="grid gap-2 rounded-lg bg-wash px-3 py-2.5" role="alert">
                     <p className="m-0">
-                      Forget every draft, pass, note, and conversation Stet keeps for this file? The text as it is now becomes Draft 1. The brief stays.
+                      Forget every draft, pass, note, and conversation Foureyes keeps for this file? The text as it is now becomes Draft 1. The brief stays.
                     </p>
                     <span className="flex gap-1.5">
                       <button className="text-warn" onClick={onResetFile}>
@@ -350,8 +350,8 @@ export function SettingsPage({ settings, onSave, onClose, fileName, onResetFile,
                     <div className="grid gap-0.5">
                       <span className="font-semibold">Record this session</span>
                       <Muted className="mb-0">
-                        Keeps every edit to the draft as you make it (typing, pasting, undoing), what you copy in Stet, and every read and reply with exactly
-                        what Stet was sent and what came back. If you sync this file, its recording syncs too. File ▸ Export Session… saves a copy.
+                        Keeps every edit to the draft as you make it (typing, pasting, undoing), what you copy in Foureyes, and every read and reply with exactly
+                        what Foureyes was sent and what came back. If you sync this file, its recording syncs too. File ▸ Export Session… saves a copy.
                       </Muted>
                     </div>
                   </label>
@@ -359,7 +359,7 @@ export function SettingsPage({ settings, onSave, onClose, fileName, onResetFile,
                 <div className="mt-3 grid gap-0.5 pl-6">
                   <Muted className="mb-1.5">
                     Replay plays the draft back keystroke by keystroke and checks each paste against what the models said. It is evidence of how you wrote, not
-                    proof: the log is written on your computer, and it covers only what happened in Stet.
+                    proof: the log is written on your computer, and it covers only what happened in Foureyes.
                   </Muted>
                   <span>
                     <button onClick={onReplay}>Replay…</button>
@@ -462,7 +462,7 @@ function AppearanceFields({ draft, setDraft }: { draft: Settings; setDraft: (s: 
   return (
     <>
       <Muted>
-        How Stet looks. The face, size, and line width are the draft&rsquo;s, and the quotes on notes use the face; the rest of Stet stays in Manrope.
+        How Foureyes looks. The face, size, and line width are the draft&rsquo;s, and the quotes on notes use the face; the rest of Foureyes stays in Manrope.
       </Muted>
 
       <Group title="Theme">
@@ -596,7 +596,7 @@ function SourceRow({ label, title, onRemove }: { label: string; title?: string; 
 
 /**
  * Where a lookup may read: folders (local clones of repos) and MCP servers the
- * writer already set up in Claude Code. Stet keeps their paths and names only;
+ * writer already set up in Claude Code. Foureyes keeps their paths and names only;
  * the servers' logins stay in the writer's own setup.
  */
 function ResearchFields({
@@ -664,7 +664,7 @@ function ResearchFields({
   return (
     <>
       <Muted>
-        When a question you ask Stet rests on a fact, Stet looks it up and answers in the same thread with what it found and where. It reads these folders and
+        When a question you ask Foureyes rests on a fact, Foureyes looks it up and answers in the same thread with what it found and where. It reads these folders and
         repos (search and read only: no shell, no edits) and calls these MCP servers with your own Claude Code login. It looks things up only in answer to what
         you send: a lookup takes a while and uses much more of your plan than a reply.
       </Muted>
@@ -724,7 +724,7 @@ function ResearchFields({
         </span>
         {repoError && <p className="mt-0 mb-0 text-warn">{repoError}</p>}
         <Muted className="mb-0">
-          Stet keeps its own shallow clone of each, through your <code className="font-mono text-[11.5px]">gh</code> login, and brings it up to date before
+          Foureyes keeps its own shallow clone of each, through your <code className="font-mono text-[11.5px]">gh</code> login, and brings it up to date before
           every lookup. The first lookup waits for the clone.
         </Muted>
       </Group>
@@ -810,7 +810,7 @@ function ResearchFields({
         </div>
         <Muted className="mb-0">
           Servers come from your Claude Code setup outside any project (<code className="font-mono text-[11.5px]">claude mcp add --scope user</code>, or a
-          claude.ai connector). Stet keeps only their names.
+          claude.ai connector). Foureyes keeps only their names.
         </Muted>
       </Group>
     </>
@@ -818,7 +818,7 @@ function ResearchFields({
 }
 
 /**
- * Stet Sync: turn it on for the first computer with the server's address and
+ * Foureyes Sync: turn it on for the first computer with the server's address and
  * token, join from another with the setup code, or turn it off here.
  */
 function SyncFields({ sync, saved, onChange }: { sync: SyncSetup | undefined; saved: boolean; onChange: (sync: SyncSetup | undefined) => void }) {
@@ -853,7 +853,7 @@ function SyncFields({ sync, saved, onChange }: { sync: SyncSetup | undefined; sa
     <>
       <Muted>
         Syncs files opened from GitHub across your computers, including uncommitted edits, briefs, passes, notes, conversations and recordings.
-        Stet encrypts them on this computer before sending them to your own Stet Sync server. Files opened from disk don’t sync.
+        Foureyes encrypts them on this computer before sending them to your own Foureyes Sync server. Files opened from disk don’t sync.
       </Muted>
       {!platform.files ? (
         <Muted>Sync works in the desktop app.</Muted>
@@ -904,7 +904,7 @@ function SyncFields({ sync, saved, onChange }: { sync: SyncSetup | undefined; sa
               </button>
             </span>
             <Muted className="mb-0">
-              Run the server yourself from <code>apps/sync</code> in Stet's repository (it has a Dockerfile), with <code>STET_SYNC_TOKEN</code> set. Turning on makes this computer's key; then copy the setup code to the others.
+              Run the server yourself from <code>apps/sync</code> in Foureyes's repository (it has a Dockerfile), with <code>STET_SYNC_TOKEN</code> set. Turning on makes this computer's key; then copy the setup code to the others.
             </Muted>
           </Group>
           {busy && <Muted>Checking the server…</Muted>}

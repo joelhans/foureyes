@@ -9,7 +9,7 @@ export interface Settings {
   model: string
   /** House guidance the reader judges by: a style guide, a brand-feel rubric. Null when there is none. */
   guide: HouseGuide | null
-  /** Where a lookup may read: folders the writer picked, GitHub repos Stet clones itself, and MCP servers from their own Claude Code setup. Names and paths only, never credentials. */
+  /** Where a lookup may read: folders the writer picked, GitHub repos Foureyes clones itself, and MCP servers from their own Claude Code setup. Names and paths only, never credentials. */
   research: ResearchSources
   /** Light, dark, or whichever the system is set to (`lib/theme.ts`). */
   theme: Theme
@@ -19,7 +19,7 @@ export interface Settings {
   liveMarkdown: boolean
   /** How the draft is set. The interface stays Manrope. */
   draftFont: DraftFont
-  /** This machine's Stet Sync server and the writer's sync secret (`lib/sync.ts`); unset when PR files stay on this machine. */
+  /** This machine's Foureyes Sync server and the writer's sync secret (`lib/sync.ts`); unset when PR files stay on this machine. */
   sync?: SyncSetup
 }
 

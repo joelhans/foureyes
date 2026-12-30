@@ -21,7 +21,7 @@ export interface WelcomeProps {
 }
 
 /**
- * The first screen on a first launch: what Stet is in a line, whether the
+ * The first screen on a first launch: what Foureyes is in a line, whether the
  * `claude` or `codex` it runs is installed and signed in (with the one
  * command that fixes each), and ways to start a draft. No model call.
  */
@@ -55,7 +55,7 @@ export function Welcome({ quartet, provider, onPick, onSample, onOpen, onOpenPr,
           A second pair of eyes. <span className="text-accent-deep">Or two.</span>
         </h1>
         <p className="m-0 max-w-md text-[17px] leading-relaxed">
-          Stet reads your draft, asks questions, and leaves notes beside the lines. Every word in the draft is yours.
+          Foureyes reads your draft, asks questions, and leaves notes beside the lines. Every word in the draft is yours.
         </p>
         </div>
         <div>
@@ -63,7 +63,7 @@ export function Welcome({ quartet, provider, onPick, onSample, onOpen, onOpenPr,
         <section className="mt-7" aria-labelledby="welcome-model">
           <div className="mb-2 flex items-baseline gap-2">
             <h2 id="welcome-model" className="m-0 flex-1 text-[14px]">
-              Stet reads with the CLI you already use
+              Foureyes reads with the CLI you already use
             </h2>
             {platform.commands && (
               <button className="border-transparent bg-transparent text-muted hover:border-line" onClick={() => void check()} disabled={checking}>
@@ -72,13 +72,13 @@ export function Welcome({ quartet, provider, onPick, onSample, onOpen, onOpenPr,
               </button>
             )}
           </div>
-          <p className="mt-0 mb-3 leading-normal text-muted">It runs on your Claude or ChatGPT plan. Stet never sees a key or a token.</p>
+          <p className="mt-0 mb-3 leading-normal text-muted">It runs on your Claude or ChatGPT plan. Foureyes never sees a key or a token.</p>
           <div className="grid gap-1.5" role="radiogroup" aria-label="Provider">
             {PROVIDERS.map((p) => (
               <ProviderRow key={p.id} label={p.label} program={p.program} helpURL={p.helpURL} login={logins[p.id]} chosen={provider === p.id} onPick={() => onPick(p.id)} />
             ))}
           </div>
-          <p className="mt-2 mb-0 text-[12px] leading-normal text-muted">Without one, Stet still runs its offline checks: long sentences and long paragraphs.</p>
+          <p className="mt-2 mb-0 text-[12px] leading-normal text-muted">Without one, Foureyes still runs its offline checks: long sentences and long paragraphs.</p>
         </section>
 
         <section className="mt-9 grid gap-2" aria-label="Start">

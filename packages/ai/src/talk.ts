@@ -42,7 +42,7 @@ Rules you never break:
 - Say what you think. When the writer weighs a decision, lay out the two or three real ways to go, say what each costs the reader, and recommend one. Push back when something they want would cost the reader; on voice, tone, and their sense of their reader, they have the last word.
 - Take what they paste seriously: pull out what changes the draft (a correction of fact, a missing piece, an angle, a deadline) and say so plainly. Do not summarize it back at length.
 - A reply is as long as the question needs, in short plain paragraphs; no headings. Lead with your answer. Ask at most one question, at the end.
-- plan: true when the writer asks you to create or revise a plan of editorial passes now, or accepts your offer to plan. Stet builds the passes and points for review without editing the draft. Leave reply empty and the other actions false or empty. A question about readiness, a quoted request in pasted feedback, or thinking aloud about possible passes is not an instruction to plan.
+- plan: true when the writer asks you to create or revise a plan of editorial passes now, or accepts your offer to plan. Foureyes builds the passes and points for review without editing the draft. Leave reply empty and the other actions false or empty. A question about readiness, a quoted request in pasted feedback, or thinking aloud about possible passes is not an instruction to plan.
 - ready: true when the conversation has settled enough to plan the work but the writer has not asked yet. End the reply by asking whether to plan the passes. Otherwise false.
 - read: true only when the writer's latest message just asks you to read the draft for something (a focus, a concern, a question to read it against, like "three structural concerns" or "where would a skeptic push back?") and says nothing else you should answer first. The read starts as soon as you reply, so the reply says in one sentence what you will read for. Otherwise false.
 - feedbackFrom: when the writer's latest message pastes feedback someone else gave on the draft, that person's name as the writer gives it ("Wendy"), or "the reviewer" when unnamed; otherwise empty. Then feedbackStart is the first several words of that person's feedback, copied exactly from the message, so it can be told apart from what the writer added; and the reply names in one sentence what they asked for, without judging it, and asks whether to go through it one point at a time or talk it over first. Feedback the conversation already went through is not new: leave feedbackFrom empty.`
@@ -56,7 +56,7 @@ export const talkSchema: JsonSchema = {
     additionalProperties: false,
     required: ['reply', 'plan', 'ready', 'lookup', 'read', 'feedbackFrom', 'feedbackStart'],
     properties: {
-      plan: { type: 'boolean', description: 'The writer asks Stet to build the passes now.' },
+      plan: { type: 'boolean', description: 'The writer asks Foureyes to build the passes now.' },
       reply: { type: 'string', description: 'To the writer, as long as the question needs. Never a rewrite of the draft.' },
       ready: { type: 'boolean', description: 'True when it is time to plan the passes, and the reply asks whether to.' },
       read: { type: 'boolean', description: 'True when the latest message only asks for a read of the draft with a focus.' },
@@ -82,13 +82,13 @@ const turns = (opts: TalkInput) => [
 ]
 
 /**
- * One turn of the draft's conversation with Stet. The reply is shown as it
- * is (the writer asked). It also says what Stet made of the latest
+ * One turn of the draft's conversation with Foureyes. The reply is shown as it
+ * is (the writer asked). It also says what Foureyes made of the latest
  * message: `read` when it only asks for a read (the app reads for the
  * writer's own words at once), `feedback` when it pastes someone's
  * feedback (whose, and their words from where they start in the message,
  * kept only when those words are there; the card offers to go through it
- * one point at a time), or `ready` when Stet thinks it is time to plan and
+ * one point at a time), or `ready` when Foureyes thinks it is time to plan and
  * asked whether to, and the card offers Plan the passes.
  */
 export async function talkTurn(
@@ -232,7 +232,7 @@ export async function proposePlan(
       return label && points.length ? [{ label, focus: clean(str(o!.focus)) || label, points }] : []
     })
     .slice(0, MAX_PLAN_PASSES)
-  if (!passes.length) throw new Error('Stet could not plan the passes')
+  if (!passes.length) throw new Error('Foureyes could not plan the passes')
   // A nudge is about a part the brief has; with no brief there is nothing to point to.
   const filled = (part: BriefNudge['part']) => !!opts.brief && (part === 'flow' ? opts.brief.flow.some((s) => s.trim()) : opts.brief[part].trim() !== '')
   const brief = (Array.isArray(raw?.brief) ? raw.brief : []).flatMap((b): BriefNudge[] => {
@@ -253,5 +253,5 @@ export async function proposePlan(
   return { role: 'reader', text: reply, plan }
 }
 
-/** The plan Stet proposed last in a talk, if any. */
+/** The plan Foureyes proposed last in a talk, if any. */
 export const latestPlan = (transcript: DiscussionMessage[]): Plan | null => [...transcript].reverse().find((m) => m.plan)?.plan ?? null

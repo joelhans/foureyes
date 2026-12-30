@@ -7,7 +7,7 @@ import { notesField, setNotes } from './notes.js'
 import { reanchor } from '../lib/sessionStore.js'
 import { diff } from '../lib/merge.js'
 
-/** Where the change came from: the file on disk, or Stet Sync bringing in what another computer did, as opposed to the writer typing. */
+/** Where the change came from: the file on disk, or Foureyes Sync bringing in what another computer did, as opposed to the writer typing. */
 export type Outside = 'disk' | 'sync'
 
 /** Marks a transaction that brings the editor up to date with the file on disk or another computer, as opposed to the writer typing. */

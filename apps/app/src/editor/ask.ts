@@ -3,7 +3,7 @@ import { EditorView, showTooltip, type Tooltip } from '@codemirror/view'
 import { createElement, MessageCircle } from 'lucide'
 
 /**
- * An "Ask Stet" chip under a selection: it quotes the selected passage into
+ * An "Ask Foureyes" chip under a selection: it quotes the selected passage into
  * the conversation about the piece. `ask` returns null while asking is off
  * (no model, or another step than Shape); it is read when the selection
  * changes.
@@ -22,8 +22,8 @@ export function askExtension(ask: () => ((quote: string) => void) | null): Exten
         const dom = document.createElement('div')
         dom.className = 'stet-ask'
         const button = document.createElement('button')
-        button.title = 'Ask Stet about this passage'
-        button.append(createElement(MessageCircle, { width: 12, height: 12, 'aria-hidden': 'true' }), 'Ask Stet')
+        button.title = 'Ask Foureyes about this passage'
+        button.append(createElement(MessageCircle, { width: 12, height: 12, 'aria-hidden': 'true' }), 'Ask Foureyes')
         // Keep the selection while the chip is pressed.
         button.addEventListener('mousedown', (e) => e.preventDefault())
         button.addEventListener('click', () => {

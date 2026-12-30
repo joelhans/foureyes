@@ -51,7 +51,7 @@ async function until(ok: () => boolean, ms = 5000) {
   }
 }
 
-describe('Stet Sync', () => {
+describe('Foureyes Sync', () => {
   it('merges what three machines did at once, notes, messages and text alike', async () => {
     await start()
     const keys = await deriveKeys(newSecret())
@@ -98,13 +98,13 @@ describe('Stet Sync', () => {
     await start()
     const keys = await deriveKeys(newSecret())
     const a = await machine(keys)
-    a.file.write({}, { 'msg/talk/m1': '{"text":"a secret conversation"}' }, 'Why I made Stet')
+    a.file.write({}, { 'msg/talk/m1': '{"text":"a secret conversation"}' }, 'Why I made Foureyes')
     await a.file.push()
     await a.file.close()
     const rows = new DatabaseSync(db).prepare('SELECT doc, data FROM chunks').all() as { doc: string; data: string }[]
     expect(rows.length).toBe(1)
     const stored = new TextDecoder().decode(fromBase64(rows[0]!.data)) + rows[0]!.doc
-    expect(stored).not.toMatch(/secret|Stet|why-stet|talk/)
+    expect(stored).not.toMatch(/secret|Foureyes|why-stet|talk/)
     // Another writer's key opens nothing.
     const stranger = await machine(await deriveKeys(newSecret()))
     expect(stranger.file.text()).toBeNull()

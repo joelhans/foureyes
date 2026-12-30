@@ -45,7 +45,7 @@ export interface Platform {
   watchFile: ((path: string, onChange: () => void) => Promise<() => void>) | null
   /** Asks where to save a session recording (File ▸ Export Session…) and writes it there; false when the writer cancelled. Desktop only. */
   exportFile: ((suggestedName: string, text: string) => Promise<boolean>) | null
-  /** Asks for a session recording (`.stet-session.jsonl`, or a recording from `recordings/`) to replay. */
+  /** Asks for a session recording (`.foureyes-session.jsonl`, or a recording from `recordings/`) to replay. */
   openSession(): Promise<{ name: string; text: string } | null>
   /** Folder picker returning an absolute path. Desktop only. */
   pickDirectory(): Promise<string | null>
@@ -56,7 +56,7 @@ export interface Platform {
   /** Change the running app's Dock icon, or restore the bundled icon with null. macOS only. */
   setDockIcon?(png: number[] | null): Promise<void>
   /**
-   * Shows Stet's own right-click menu at a point in the window, in place of
+   * Shows Foureyes's own right-click menu at a point in the window, in place of
    * the system's, which offers Writing Tools on macOS. Null where the system
    * menu stays: the browser build, and Linux, whose menu has no writing tools
    * and where native Cut, Copy and Paste items do nothing in Tauri.
@@ -68,19 +68,19 @@ export interface Platform {
    */
   onWindowClose: ((mayClose: () => Promise<boolean>) => void) | null
   /**
-   * Looks for a newer Stet on GitHub Releases and downloads it. Resolves to
+   * Looks for a newer Foureyes on GitHub Releases and downloads it. Resolves to
    * null when this one is the newest. Desktop only.
    */
   checkForUpdate: (() => Promise<AppUpdate | null>) | null
 }
 
-/** An item of the right-click menu: an edit the system carries out (with its own shortcut and label), or Stet's own. */
+/** An item of the right-click menu: an edit the system carries out (with its own shortcut and label), or Foureyes's own. */
 export type ContextItem = 'cut' | 'copy' | 'paste' | 'selectAll' | 'separator' | { text: string; run: () => void }
 
-/** A newer Stet, already downloaded. */
+/** A newer Foureyes, already downloaded. */
 export interface AppUpdate {
   version: string
-  /** Replaces this copy of Stet with the update and starts it again. */
+  /** Replaces this copy of Foureyes with the update and starts it again. */
   install(): Promise<void>
 }
 

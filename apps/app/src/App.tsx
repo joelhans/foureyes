@@ -180,7 +180,7 @@ export function App() {
   const [drafting, setDrafting] = useState(() => draftsOf({}))
   /** Which earlier draft the pane shows; null for the last one. */
   const [paneDraft, setPaneDraft] = useState<number | null>(null)
-  /** A passage of an earlier draft the writer picked to ask Stet about; it waits over the piece conversation's box. */
+  /** A passage of an earlier draft the writer picked to ask Foureyes about; it waits over the piece conversation's box. */
   const [askAbout, setAskAbout] = useState<AskAbout | null>(null)
   /** Where the pane opens the first time after a draft is set aside: where the writer was in it. */
   const paneStart = useRef<number | null>(null)
@@ -205,7 +205,7 @@ export function App() {
       setMoved(now)
     }
   }
-  /** Stet reading the working draft against the last one; what went wrong when it failed. */
+  /** Foureyes reading the working draft against the last one; what went wrong when it failed. */
   const [comparing, setComparing] = useState(false)
   const [compareError, setCompareError] = useState<string | null>(null)
   /** The earlier draft's passage the point on screen recalls, marked "was" in the pane. */
@@ -289,7 +289,7 @@ export function App() {
     get mirror() { return sync.current?.record },
   })
   const rec = recorder.current
-  // What the writer copies or cuts in Stet goes into the recording too, so a replay can say where a paste came from.
+  // What the writer copies or cuts in Foureyes goes into the recording too, so a replay can say where a paste came from.
   // Capturing, so a cut is read before it takes the text away.
   useEffect(() => {
     const onCopy = (e: Event) => {
@@ -370,7 +370,7 @@ export function App() {
   function writeWorkingCopy(text: string): Promise<void> {
     const files = platform.files
     if (!files || text === diskText.current) return Promise.resolve()
-    // Remembered first, so the folder watcher takes this write for Stet's own.
+    // Remembered first, so the folder watcher takes this write for Foureyes's own.
     diskText.current = text
     setOnDisk(null)
     return files.write(latest.current.file, text).catch((e) => console.error('autosave', e))
@@ -794,7 +794,7 @@ export function App() {
   }
 
   /**
-   * The file was moved or renamed on the branch: everything Stet keeps for it
+   * The file was moved or renamed on the branch: everything Foureyes keeps for it
    * (drafts, passes, notes, conversations, the brief, a recording) moves to the
    * new path with the text as it is here, and the file opens there. The record
    * still names the version these edits started from, so the check on opening
@@ -809,7 +809,7 @@ export function App() {
     const next: PrFile = { ...pr, path }
     const to = await workingCopyPath(next)
     if (to === from) return
-    if (await loadPrFile(to)) throw new Error('Stet already has a working copy there. Open it separately to keep both files’ work.')
+    if (await loadPrFile(to)) throw new Error('Foureyes already has a working copy there. Open it separately to keep both files’ work.')
     await flushSession()
     await rec.flush()
     if (latest.current.file !== from) return
@@ -913,7 +913,7 @@ export function App() {
       const { conflicts } = merge3(pr.base, text, remote.text, pr.branch)
       if (conflicts === 0) {
         mergeBranchVersion(remote)
-        throw new Error(`${pr.path} changed on ${pr.branch} since you pulled it. Stet merged its changes into yours; look them over, then commit again.`)
+        throw new Error(`${pr.path} changed on ${pr.branch} since you pulled it. Foureyes merged its changes into yours; look them over, then commit again.`)
       }
       setPrNewer({ ...remote, conflicts })
       throw new Error(`${pr.path} changed on ${pr.branch} since you pulled it. Choose how to bring it in from the bar above the draft, then commit again.`)
@@ -1094,9 +1094,9 @@ export function App() {
     const at = v && hereOf(v.state)
     return v && at ? v.state.sliceDoc(at.from, at.to) : null
   }
-  /** What the marked passage said when Stet last read it; a pause reads it again only once it says something else. */
+  /** What the marked passage said when Foureyes last read it; a pause reads it again only once it says something else. */
   const checkedText = useRef<string | null>(null)
-  /** The draft when Stet last read the point, so Stet may quote back what a change has since cut. */
+  /** The draft when Foureyes last read the point, so Foureyes may quote back what a change has since cut. */
   const checkedDoc = useRef('')
   function markChecked() {
     checkedText.current = hereText()
@@ -1113,7 +1113,7 @@ export function App() {
     openPoint(id)
   }
 
-  /** Turn the card to a point of the pass on screen and bring its passage into view. Stet opens a point nothing has been said about yet. */
+  /** Turn the card to a point of the pass on screen and bring its passage into view. Foureyes opens a point nothing has been said about yet. */
   function openPoint(id: string) {
     const pass = latest.current.activePass
     const all = latest.current.passes.map((p) => (p.id === pass ? { ...p, current: id } : p))
@@ -1128,7 +1128,7 @@ export function App() {
   }
 
   /**
-   * Stet's opening message on a point, written ahead in the background: the
+   * Foureyes's opening message on a point, written ahead in the background: the
    * point the writer will see next and the one after it, so a point already
    * has its message when the writer gets there. One call per point; a point
    * that already has a thread, or whose opening is still at the model, is left.
@@ -1208,7 +1208,7 @@ export function App() {
     markChecked()
   }
 
-  /** The writer marked a point done, or opened it again. Stet hears about a point the writer closed, says once what remains, and accepts it. */
+  /** The writer marked a point done, or opened it again. Foureyes hears about a point the writer closed, says once what remains, and accepts it. */
   function setPointStatus(id: string, status: Point['status']) {
     rec.writer(status === 'done' ? 'point.done' : `point.${status}`, { pass: latest.current.activePass, point: id })
     updatePoint(id, (x) => ({ ...x, status }))
@@ -1219,7 +1219,7 @@ export function App() {
   }
 
   /**
-   * A point closed: Stet scores the draft as it is now (`rescore`), and the
+   * A point closed: Foureyes scores the draft as it is now (`rescore`), and the
    * letter takes the new score and sentence; what works and the points stay.
    * A later close cancels an earlier one still at the model, so the last
    * score heard is against every point closed so far.
@@ -1262,7 +1262,7 @@ export function App() {
     }
   }
 
-  /** Go to the passage Stet offered: a spot of the point's, or a new one where the same thing recurs. */
+  /** Go to the passage Foureyes offered: a spot of the point's, or a new one where the same thing recurs. */
   function jumpToSpot(id: string, target: string | number) {
     const v = view.current
     const point = pointById(id)
@@ -1288,7 +1288,7 @@ export function App() {
     if (at) v.dispatch({ effects: EditorView.scrollIntoView(at.from, { y: 'center' }) })
   }
 
-  /** The point as Stet hears it: its move, its passages, the one in hand, and whose feedback it came from. */
+  /** The point as Foureyes hears it: its move, its passages, the one in hand, and whose feedback it came from. */
   const subjectOf = (point: Point, source: ShapePass['source']) => ({
     ...(point.was?.length ? { was: { draft: latest.current.drafting.drafts.at(-1)?.n ?? latest.current.drafting.draft - 1, quotes: point.was } } : {}),
     text: point.text,
@@ -1298,17 +1298,17 @@ export function App() {
     ...(point.brief ? { brief: point.brief } : {}),
   })
 
-  /** Stet reading the passage in hand: after a pause in it, or Check now. */
+  /** Foureyes reading the passage in hand: after a pause in it, or Check now. */
   const [checking, setChecking] = useState<string | null>(null)
 
-  /** One turn of Stet working a point with the writer (pointTurn): opening it, checking the passage, answering, or hearing it was marked done. */
+  /** One turn of Foureyes working a point with the writer (pointTurn): opening it, checking the passage, answering, or hearing it was marked done. */
   async function talkPoint(id: string, why: PointWhy, text?: string) {
     const c = latest.current.client
     const point = pointById(id)
     if (!c || !point) return
     if (why === 'reply' || why === 'check') rec.writer(why === 'reply' ? 'reply' : 'check', { thread: `point:${id}`, ...(text ? { text } : {}) })
     const source = latest.current.passes.find((p) => p.id === latest.current.activePass)?.source
-    // The writer spoke before Stet's opening came back: their turn goes first, and the opening is dropped.
+    // The writer spoke before Foureyes's opening came back: their turn goes first, and the opening is dropped.
     opening.current.get(id)?.abort()
     discussAbort.current?.abort()
     const controller = new AbortController()
@@ -1322,7 +1322,7 @@ export function App() {
     setDiscussErrors((e) => ({ ...e, [id]: '' }))
     if (why === 'check') setChecking(id)
     else setDiscussBusy(id)
-    // The point's passages and the draft as Stet last read them: Stet may quote what the writer just cut.
+    // The point's passages and the draft as Foureyes last read them: Foureyes may quote what the writer just cut.
     const earlier = [...point.spots.map((s) => s.quote), checkedDoc.current]
     markChecked()
     try {
@@ -1358,7 +1358,7 @@ export function App() {
     }
   }
 
-  /** After a pause in typing, Stet reads the passage in hand once, if the writer changed it. */
+  /** After a pause in typing, Foureyes reads the passage in hand once, if the writer changed it. */
   const checkTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   function touchPoint() {
     if (checkTimer.current) clearTimeout(checkTimer.current)
@@ -1403,7 +1403,7 @@ export function App() {
   }
 
   /**
-   * Talk the draft through with Stet before any pass (`talkTurn`), or have
+   * Talk the draft through with Foureyes before any pass (`talkTurn`), or have
    * it plan the passes the talk calls for (`proposePlan`): the writer's
    * message joins the talk, and a plan turns the card to it. A message sent
    * from the plan asks for the plan again, changed.
@@ -1477,7 +1477,7 @@ export function App() {
   }
 
   /**
-   * A planned pass gets no read, so Stet scores the draft against it
+   * A planned pass gets no read, so Foureyes scores the draft against it
    * (`scorePass`) the first time the writer opens one of its points: one
    * small call that fills the dots. Points closing re-score it as usual.
    */
@@ -1510,7 +1510,7 @@ export function App() {
   }
 
   /**
-   * A pass from what another person said: Stet splits it into points in
+   * A pass from what another person said: Foureyes splits it into points in
    * their order and finds where each lands, and the card turns to it. No
    * read and no score. A first pass not yet asked becomes this pass.
    */
@@ -1607,7 +1607,7 @@ export function App() {
         brief: latest.current.hasBrief ? latest.current.brief : null,
         guide: await readGuide(latest.current.settings?.guide ?? null),
       })
-      // The score then: of the Stet pass the draft answers, else its last scored pass.
+      // The score then: of the Foureyes pass the draft answers, else its last scored pass.
       const scored = [...answered, ...last.passes].filter((p) => p.impression && !p.source)
       const before = scored[0]?.impression?.score ?? null
       const points = anchorSpots(doc, pointsFromLetter(result.points)).map((x, i) => (result.points[i]!.was.length ? { ...x, was: result.points[i]!.was } : x))
@@ -2086,7 +2086,7 @@ export function App() {
   }, [provider])
   const unreadLogin = loginNotice !== null && loginNotice !== seenLoginNotice
 
-  // A newer Stet is looked for quietly a few seconds after launch and twice a
+  // A newer Foureyes is looked for quietly a few seconds after launch and twice a
   // day after that; a check that fails (offline, no release yet) says nothing.
   useEffect(() => {
     const look = platform.checkForUpdate
@@ -2136,7 +2136,7 @@ export function App() {
     await show(SAMPLE_NAME, path, path && platform.files ? await platform.files.read(path) : SAMPLE_TEXT)
   }
 
-  /** A blank, unsaved draft with an empty brief, like the one Stet starts with. Save gives it a name and a place. */
+  /** A blank, unsaved draft with an empty brief, like the one Foureyes starts with. Save gives it a name and a place. */
   async function newDraft() {
     if (!(await leaveDraft())) return
     closeWelcome()
@@ -2257,7 +2257,7 @@ export function App() {
     const name = latest.current.fileName
     const session = currentSession()
     const last = JSON.stringify({ type: 'session', at: new Date().toISOString(), brief: latest.current.brief, session })
-    await platform.exportFile(`${name.replace(/\.[^.]+$/, '')}.stet-session.jsonl`, recorded + last + '\n')
+    await platform.exportFile(`${name.replace(/\.[^.]+$/, '')}.foureyes-session.jsonl`, recorded + last + '\n')
   }
 
   /** True once the draft is on disk; false when the writer cancelled the save dialog. */
@@ -2358,7 +2358,7 @@ export function App() {
   }
 
   /**
-   * Stet looks up what its reply in a thread said it would check, right
+   * Foureyes looks up what its reply in a thread said it would check, right
    * after that reply: research runs only in answer to something the writer
    * sent. The answer joins the thread's conversation, so later replies can
    * build on the facts.
@@ -2406,7 +2406,7 @@ export function App() {
   }
 
   /**
-   * Bring Stet's own clone of each research repo to the tip of its default
+   * Bring Foureyes's own clone of each research repo to the tip of its default
    * branch: a shallow `gh repo clone` the first time, `git fetch` and `reset`
    * after. A clone that cannot be updated (offline) is read as it is; a repo
    * that cannot be cloned at all fails the lookup with gh's own words.
@@ -2557,14 +2557,14 @@ export function App() {
               {updateState?.kind === 'ready' ? (
                 <>
                   <button className="flex items-center gap-2 font-bold text-done" onClick={() => void installUpdate(updateState.update)}>
-                    <CircleArrowUp size={16} aria-hidden /> Restart for Stet {updateState.update.version}
+                    <CircleArrowUp size={16} aria-hidden /> Restart for Foureyes {updateState.update.version}
                   </button>
                   <button onClick={() => void platform.openURL(`https://github.com/joelhans/stet/releases/tag/v${updateState.update.version}`)}>What’s new?</button>
                 </>
               ) : (
                 <>
-                  {updateState?.kind === 'failed' && <p className="px-2 text-xs break-words text-warn">Could not update Stet: {updateState.error}</p>}
-                  {updateState?.kind === 'latest' && <p className="px-2 text-xs text-done">You have the newest Stet.</p>}
+                  {updateState?.kind === 'failed' && <p className="px-2 text-xs break-words text-warn">Could not update Foureyes: {updateState.error}</p>}
+                  {updateState?.kind === 'latest' && <p className="px-2 text-xs text-done">You have the newest Foureyes.</p>}
                   <button disabled={updateState?.kind === 'checking'} onClick={() => void checkForUpdateNow()}>
                     {updateState?.kind === 'checking' ? 'Checking for updates…' : 'Check for updates…'}
                   </button>

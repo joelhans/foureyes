@@ -18,8 +18,8 @@ body:
   - type: input
     id: version
     attributes:
-      label: Stet version
-      description: Stet ▸ About Stet on macOS, Help ▸ About Stet on Windows and Linux.
+      label: Foureyes version
+      description: Foureyes ▸ About Foureyes on macOS, Help ▸ About Foureyes on Windows and Linux.
       placeholder: 0.7.0
     validations:
       required: true

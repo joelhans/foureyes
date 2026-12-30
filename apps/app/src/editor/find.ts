@@ -68,7 +68,7 @@ function input(placeholder: string, label: string): HTMLInputElement {
 
 /**
  * The find and replace bar across the top of the editor: CodeMirror's own
- * search, in Stet's paper and ink. ⌘F opens it with the selection as the
+ * search, in Foureyes's paper and ink. ⌘F opens it with the selection as the
  * query; Enter and Shift+Enter step through matches; Escape closes it.
  */
 function findPanel(view: EditorView): Panel {

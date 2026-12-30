@@ -8,12 +8,16 @@
   padding: 0;
 }
 
-.witness-eye {
+/* The wordmark's o is an eye too. */
+.witness-eye, .wordmark {
   /* The whites and pupils stay light and dark even on dark paper. */
   --shine: oklch(from var(--color-panel) 1 0 h);
   --ink: oklch(from var(--color-accent) .23 .065 h);
   --lag: 0ms;
   --blink: 4s;
+}
+
+.witness-eye {
   display: block;
   color: var(--color-accent);
   overflow: visible;
@@ -36,16 +40,16 @@
 .witness-eye:nth-child(3) { --pose: translateY(4%) rotate(5deg) scale(.88); }
 .witness-eye:nth-child(4) { --pose: translateY(-3%) rotate(13deg) scale(1.04); }
 
-.witness-signature .witness-eye { width: 13px; }
 .mn-pin .witness-eye { width: 28px; stroke-linecap: round; }
 .mn-pin:is(:hover, :focus-visible, .mn-pin-selected) .witness-eye { transform: rotate(-9deg) scale(1.16); }
 .witness-lid, .witness-iris, .witness-awake { transform-origin: 32px 24px; }
+.wordmark .witness-awake { transform-origin: 64px 64px; }
 .witness-iris { transform: scale(var(--pupil, 1)); }
 .witness-gaze { transform: translate(-4px, 1px); }
 .witness[data-comparing='true'] .witness-eye:nth-child(n+3) .witness-gaze { transform: translate(4px, 1px); }
 .witness-sleep { opacity: 0; }
-:is(.witness, .witness-signature)[data-state='asleep'] .witness-awake { opacity: 0; }
-:is(.witness, .witness-signature)[data-state='asleep'] .witness-sleep { opacity: 1; }
+:is(.witness, .wordmark)[data-state='asleep'] .witness-awake { opacity: 0; }
+:is(.witness, .wordmark)[data-state='asleep'] .witness-sleep { opacity: 1; }
 
 /* No ticking clock at rest. A click restarts the wink even during a read. */
 @media (prefers-reduced-motion: no-preference) {
@@ -64,10 +68,10 @@
   .witness[data-state='asleep'] .witness-lid {
     animation: witness-settle 420ms ease-out var(--lag);
   }
-  :is(.witness, .witness-signature)[data-state='reading'] .witness-awake {
+  :is(.witness, .wordmark)[data-state='reading'] .witness-awake {
     animation: witness-blink var(--blink) linear var(--lag) infinite;
   }
-  :is(.witness, .witness-signature)[data-state='reading'] .witness-gaze {
+  :is(.witness, .wordmark)[data-state='reading'] .witness-gaze {
     animation: witness-scan 7s ease-in-out var(--lag) infinite both;
   }
   .witness[data-state='reading'] .witness-lid {

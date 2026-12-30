@@ -1,7 +1,7 @@
 /**
  * A post on GitHub. Everything goes through the
  * writer's own `gh` login and GitHub's contents API: no clone, no checkout.
- * Stet pulls one file from a branch, keeps a working copy in its own
+ * Foureyes pulls one file from a branch, keeps a working copy in its own
  * data folder, and commits that file straight back to the branch.
  */
 import { CommandError, runOrThrow, type CommandRunner } from '@stet/core'
@@ -101,7 +101,7 @@ async function fetchPullRequest(gh: CommandRunner, url: string): Promise<GitHubF
     headRepositoryOwner: { login: string } | null
     files: { path: string; changeType?: string }[]
   }
-  if (pr.state !== 'OPEN') throw new Error(`This pull request is ${pr.state.toLowerCase()}; Stet commits only to open ones.`)
+  if (pr.state !== 'OPEN') throw new Error(`This pull request is ${pr.state.toLowerCase()}; Foureyes commits only to open ones.`)
   if (!pr.headRepository || !pr.headRepositoryOwner) throw new Error('The branch behind this pull request is gone.')
   return {
     url: pr.url,

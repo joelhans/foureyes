@@ -43,7 +43,7 @@ async function session() {
 
   rec.open('/home/j/why.md', true)
   rec.draft()
-  type(' I made Stet because')
+  type(' I made Foureyes because')
   type(' I wanted a reader.')
   // The model says something, then the writer copies a line of the draft and pastes it, pastes the model's words, and pastes from elsewhere.
   const client = recordingClient({ generateJson: async () => ({ reply: MODEL_REPLY, quote: 'I wanted a reader.' }) }, () => rec.begin())
@@ -147,8 +147,8 @@ describe('replay', () => {
 
     // Playing back to any step gives the draft as it was then.
     const firstPaste = r.pastes[0]!.step
-    expect(r.frame(firstPaste - 1)!.doc.toString()).toBe('Notes. I made Stet because I wanted a reader.')
-    expect(r.frame(firstPaste)!.doc.toString()).toBe('Notes. I made Stet because I wanted a reader. I wanted a reader.')
+    expect(r.frame(firstPaste - 1)!.doc.toString()).toBe('Notes. I made Foureyes because I wanted a reader.')
+    expect(r.frame(firstPaste)!.doc.toString()).toBe('Notes. I made Foureyes because I wanted a reader. I wanted a reader.')
   })
 
   it('keeps the hash chain across sittings and finds the first line changed after the fact', async () => {
@@ -239,7 +239,7 @@ describe('replay', () => {
         x.rec.edit(tr)
       }
     }
-    // Stet Sync brings in another computer's text the way the app does: the changes that turn this text into that.
+    // Foureyes Sync brings in another computer's text the way the app does: the changes that turn this text into that.
     const sync = (x: Machine, text: string) => {
       now += 800
       const tr = x.box.state.update({ changes: minimalChanges(x.box.state.doc.toString(), text) })

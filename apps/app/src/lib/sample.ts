@@ -9,7 +9,7 @@ import { platform } from '../platform/index.js'
  * against. On desktop it is an ordinary file in the app's data folder, so it
  * keeps its notes and passes like any other.
  */
-export const SAMPLE_NAME = 'stet-sample.md'
+export const SAMPLE_NAME = 'foureyes-sample.md'
 
 export const SAMPLE_TEXT = `---
 title: "We stopped doing standups"
@@ -43,7 +43,7 @@ export const SAMPLE_BRIEF: Brief = {
 }
 
 /** The sample is not the writer's own work: it never joins Open Recent, so the welcome screen keeps coming back until a real draft has been opened or saved. */
-export const isSample = (path: string): boolean => /[\\/]sample[\\/]/.test(path) && path.endsWith(SAMPLE_NAME)
+export const isSample = (path: string): boolean => /[\\/]sample[\\/](foureyes|stet)-sample\.md$/.test(path)
 
 /**
  * Where the sample lives on desktop, written the first time it is asked for.

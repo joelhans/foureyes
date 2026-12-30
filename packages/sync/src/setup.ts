@@ -15,7 +15,7 @@ export const encodeSetup = (s: SyncSetup): string => PREFIX + toBase64Url(new Te
 
 export function decodeSetup(code: string): SyncSetup {
   const text = code.trim()
-  if (!text.startsWith(PREFIX)) throw new Error('That is not a Stet setup code. Copy it from Settings ▸ Sync on a machine that already syncs.')
+  if (!text.startsWith(PREFIX)) throw new Error('That is not a Foureyes setup code. Copy it from Settings ▸ Sync on a machine that already syncs.')
   try {
     const [url, token, secret] = JSON.parse(new TextDecoder().decode(fromBase64Url(text.slice(PREFIX.length)))) as unknown[]
     if (typeof url !== 'string' || typeof token !== 'string' || typeof secret !== 'string' || fromBase64Url(secret).length !== 32) throw new Error()

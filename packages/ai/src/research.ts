@@ -8,9 +8,9 @@
  * directories (Read, Grep, Glob; no shell, no edits, no web), the MCP servers
  * they named are allowed by name, and `dontAsk` denies anything else rather
  * than waiting for a prompt nobody can answer. The servers and their
- * credentials stay in the writer's own Claude Code setup; Stet passes only
+ * credentials stay in the writer's own Claude Code setup; Foureyes passes only
  * their names. GitHub repos the writer names are cloned and kept fresh by
- * Stet itself (repos.ts) and read like folders. It runs only in answer to something the writer sent, when the
+ * Foureyes itself (repos.ts) and read like folders. It runs only in answer to something the writer sent, when the
  * reply to it names a question to look up: a lookup is slow and costs far more of their plan than a note.
  *
  * The answer is facts, not wording. Nothing here reaches the draft.
@@ -23,7 +23,7 @@ import { contextText, turnText, type DiscussionMessage, type Rewrite } from './d
 
 /**
  * What the writer lets a lookup read. Folders are absolute paths; repos are
- * `owner/repo` names Stet keeps its own clone of (repos.ts), read as folders
+ * `owner/repo` names Foureyes keeps its own clone of (repos.ts), read as folders
  * once synced; servers are names from their `claude mcp` setup.
  */
 export interface ResearchSources {

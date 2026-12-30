@@ -1,6 +1,6 @@
-# Stet Sync server
+# Foureyes Sync server
 
-Stet Sync keeps a file you opened from GitHub (from a pull request or a branch) the same on every computer you write on: the brief, every pass, point, note and conversation, and edits you haven't committed yet. You run this server yourself. It stores only encrypted data, because each computer encrypts everything before it sends it, and the key never leaves your computers.
+Foureyes Sync keeps a file you opened from GitHub (from a pull request or a branch) the same on every computer you write on: the brief, every pass, point, note and conversation, and edits you haven't committed yet. You run this server yourself. It stores only encrypted data, because each computer encrypts everything before it sends it, and the key never leaves your computers.
 
 You need a Linux server with Docker, and one of these for HTTPS:
 
@@ -14,7 +14,7 @@ The address has to stay the same, because every computer keeps it in its setup c
 On the server, start Claude Code or Codex and paste this prompt. It asks which HTTPS route you want, sets everything up, and checks it.
 
 ````text
-Set up a Stet Sync server on this machine. Stet Sync is the self-hosted sync server for the Stet writing app; it stores only ciphertext. Its code and Dockerfile are in https://github.com/joelhans/stet under apps/sync (on the `sync` branch until it reaches main).
+Set up a Foureyes Sync server on this machine. Foureyes Sync is the self-hosted sync server for the Foureyes writing app; it stores only ciphertext. Its code and Dockerfile are in https://github.com/joelhans/stet under apps/sync (on the `sync` branch until it reaches main).
 
 First ask me two things, then do the rest without asking unless something below says to:
 1. Caddy or ngrok for HTTPS. If Caddy: the domain name, which must already point at this machine. If ngrok: the stable domain to use (a reserved or static one, since the address must never change).
@@ -33,7 +33,7 @@ It is done when both of these pass against the public https address, not localho
 - `curl -s https://<domain>/healthz` prints {"ok":true}
 - `curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer <token>" https://<domain>/v1/check` prints 200
 
-Finish by telling me the server address and the token, which I type into Settings ▸ Sync in Stet on my first computer, and the command that prints the token again later: `cut -d= -f2- ~/stet-sync/env`.
+Finish by telling me the server address and the token, which I type into Settings ▸ Sync in Foureyes on my first computer, and the command that prints the token again later: `cut -d= -f2- ~/stet-sync/env`.
 ````
 
 ## Set it up by hand
@@ -92,7 +92,7 @@ tunnels:
 
 If the file already has an `endpoints:` or `tunnels:` section, add this entry under it. Then restart the agent: `sudo ngrok service stop && sudo ngrok service start` if it runs as a service, or `ngrok start --all` if you run it by hand.
 
-On ngrok's free plan, ngrok shows a warning page to requests that look like they come from a browser, and Stet's requests can get that page instead of your server. If `/healthz` works from curl but Stet says "Not synced", that is the likely cause.
+On ngrok's free plan, ngrok shows a warning page to requests that look like they come from a browser, and Foureyes's requests can get that page instead of your server. If `/healthz` works from curl but Foureyes says "Not synced", that is the likely cause.
 
 ### Check it
 
@@ -133,7 +133,7 @@ docker run -d --name stet-sync --restart unless-stopped \
 
 To change the token, edit `~/stet-sync/env`, run the `docker rm` and `docker run` lines again, then turn sync on again on each computer. What's already synced stays readable, because the encryption key lives on your computers, not the server.
 
-To stop syncing a file, open File ▸ Open from GitHub… and click the trash icon beside it under **Synced files**. Stet deletes it from the server (its text, session, and recorded sittings there), and every computer stops syncing it but keeps its own copy as an ordinary GitHub file with Save. To sync it again, open it and click **Sync again** in the footer.
+To stop syncing a file, open File ▸ Open from GitHub… and click the trash icon beside it under **Synced files**. Foureyes deletes it from the server (its text, session, and recorded sittings there), and every computer stops syncing it but keeps its own copy as an ordinary GitHub file with Save. To sync it again, open it and click **Sync again** in the footer.
 
 ## Running it without Docker
 

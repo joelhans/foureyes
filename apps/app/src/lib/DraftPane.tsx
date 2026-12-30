@@ -26,7 +26,7 @@ export interface DraftPaneProps {
   takeStart: () => number | null
   /** A passage of this draft the point on screen recalls, marked "was" and scrolled to; null for none. */
   was: string | null
-  /** Ask Stet about the selected passage; null when no model is set up. */
+  /** Ask Foureyes about the selected passage; null when no model is set up. */
   onAsk: ((quote: string) => void) | null
 }
 

@@ -1,5 +1,5 @@
 name: A wrong or useless note
-description: Stet raised a note, a point, or a reply that it shouldn't have.
+description: Foureyes raised a note, a point, or a reply that it shouldn't have.
 labels: ['wrong note']
 body:
   - type: markdown
@@ -12,7 +12,7 @@ body:
     id: note
     attributes:
       label: The note
-      description: What Stet said, pasted whole.
+      description: What Foureyes said, pasted whole.
     validations:
       required: true
   - type: textarea
@@ -57,6 +57,6 @@ body:
   - type: input
     id: version
     attributes:
-      label: Stet version and model
-      description: Stet ▸ About Stet on macOS, Help ▸ About Stet on Windows and Linux. And whether you read with Claude Code or Codex.
+      label: Foureyes version and model
+      description: Foureyes ▸ About Foureyes on macOS, Help ▸ About Foureyes on Windows and Linux. And whether you read with Claude Code or Codex.
       placeholder: 0.7.0, Claude Code

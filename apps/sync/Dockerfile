@@ -1,4 +1,4 @@
-# Stet Sync: the self-hosted server Stet's desktop app syncs PR files through.
+# Foureyes Sync: the self-hosted server Foureyes's desktop app syncs PR files through.
 # It stores only ciphertext; the keys never leave the writer's machines.
 # Build from the repository root:
 #

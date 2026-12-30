@@ -17,7 +17,7 @@ if (!tag || !repo || !dir) throw new Error('usage: latest-json.mjs <tag> <owner/
 // on Linux, as tauri-action picks them; the universal macOS app serves both
 // Mac architectures.
 const bundles = [
-  [/^Stet_universal\.app\.tar\.gz$/, ['darwin-aarch64', 'darwin-x86_64', 'darwin-aarch64-app', 'darwin-x86_64-app']],
+  [/_universal\.app\.tar\.gz$/, ['darwin-aarch64', 'darwin-x86_64', 'darwin-aarch64-app', 'darwin-x86_64-app']],
   [/_x64_en-US\.msi$/, ['windows-x86_64', 'windows-x86_64-msi']],
   [/_x64-setup\.exe$/, ['windows-x86_64-nsis']],
   [/_amd64\.AppImage$/, ['linux-x86_64', 'linux-x86_64-appimage']],

@@ -1,7 +1,7 @@
 /**
- * Stet Sync for PR files: everything Stet keeps for one (session, brief, the
+ * Foureyes Sync for PR files: everything Foureyes keeps for one (session, brief, the
  * PR record, whether it is recorded) and the working copy's text, uncommitted
- * edits included, follow the writer to every machine through their own Stet
+ * edits included, follow the writer to every machine through their own Foureyes
  * Sync server (`apps/sync`). The session is flattened into entities (one per
  * note, pass, point, message, draft set aside…) so that what two machines do
  * merges instead of one overwriting the other. Files outside a PR do not sync.

@@ -1,5 +1,5 @@
 /**
- * Stet Sync: a mailbox for sealed chunks. Each document is a list of chunks
+ * Foureyes Sync: a mailbox for sealed chunks. Each document is a list of chunks
  * the machines pushed, in the order they arrived, and at most one snapshot
  * that stands for every chunk up to its `upto`. The server never sees a key:
  * documents are named by an HMAC the machines compute, and every chunk is

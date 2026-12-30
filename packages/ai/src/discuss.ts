@@ -13,7 +13,7 @@ export interface DiscussionMessage {
   at?: string
   /** Set on a reader message that closed its note (a met revisit, or a conversation the reader called settled); the thread says so. */
   resolved?: boolean
-  /** On a writer message about a Shape point: not something they said but their edit, the passage as it read when Stet checked it. */
+  /** On a writer message about a Shape point: not something they said but their edit, the passage as it read when Foureyes checked it. */
   edit?: boolean
   /** On a writer message: a question sent as a lookup (research.ts), not a reply. */
   lookup?: boolean

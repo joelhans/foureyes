@@ -12,22 +12,22 @@ const asset = (name: string) => `${repo}/releases/download/v${version}/${name}`
 
 /** One installer per system, the files the Release workflow publishes. */
 export const downloads = [
-  { os: 'macOS', note: 'Apple silicon and Intel', files: [{ label: '.dmg', href: asset(`Stet_${version}_universal.dmg`) }] },
+  { os: 'macOS', note: 'Apple silicon and Intel', files: [{ label: '.dmg', href: asset(`${tauri.productName}_${version}_universal.dmg`) }] },
   {
     os: 'Windows',
     note: '64-bit',
     files: [
-      { label: '.exe', href: asset(`Stet_${version}_x64-setup.exe`) },
-      { label: '.msi', href: asset(`Stet_${version}_x64_en-US.msi`) },
+      { label: '.exe', href: asset(`${tauri.productName}_${version}_x64-setup.exe`) },
+      { label: '.msi', href: asset(`${tauri.productName}_${version}_x64_en-US.msi`) },
     ],
   },
   {
     os: 'Linux',
     note: 'x86-64',
     files: [
-      { label: '.AppImage', href: asset(`Stet_${version}_amd64.AppImage`) },
-      { label: '.deb', href: asset(`Stet_${version}_amd64.deb`) },
-      { label: '.rpm', href: asset(`Stet-${version}-1.x86_64.rpm`) },
+      { label: '.AppImage', href: asset(`${tauri.productName}_${version}_amd64.AppImage`) },
+      { label: '.deb', href: asset(`${tauri.productName}_${version}_amd64.deb`) },
+      { label: '.rpm', href: asset(`${tauri.productName}-${version}-1.x86_64.rpm`) },
     ],
   },
 ]

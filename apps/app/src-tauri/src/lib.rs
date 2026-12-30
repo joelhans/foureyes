@@ -31,9 +31,9 @@ fn set_dock_icon(png: Option<Vec<u8>>) -> Result<(), &'static str> {
     Ok(())
 }
 
-/// The app was called Marginalia before it was Stet. Its store lived under the
-/// old identifier; on first launch of Stet, bring it across so nobody loses
-/// their notes and conversations to a rename.
+/// The app was called Marginalia before it was Stet, and Stet
+/// before it was Foureyes. The last rename kept Stet's identifier and store name,
+/// so only Marginalia's store needs bringing across on first launch.
 fn migrate_old_store(app: &tauri::App) {
     let Ok(data_dir) = app.path().app_data_dir() else { return };
     let new_store = data_dir.join("stet.json");

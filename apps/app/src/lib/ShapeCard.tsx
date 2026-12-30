@@ -19,7 +19,7 @@ const FOCUS_STARTERS = [
 
 /**
  * The pass's score as five dots. When the score rises (a point closed and
- * Stet scored the draft again), the newly filled dots pop in. Key it by pass
+ * Foureyes scored the draft again), the newly filled dots pop in. Key it by pass
  * so switching passes does not read as a rise.
  */
 export function ScoreDots({ score }: { score: number | null }) {
@@ -72,20 +72,20 @@ export interface ShapeCardProps {
   onPointStatus: (id: string, status: Point['status']) => void
   /** Each point's conversation is keyed by its id, with the busy and error states every thread shares. */
   ctx: NoteContext
-  /** Stet is reading the passage in hand after a pause (or Check now). */
+  /** Foureyes is reading the passage in hand after a pause (or Check now). */
   checking: boolean
-  /** Points whose opening message Stet is still writing. */
+  /** Points whose opening message Foureyes is still writing. */
   opening: string[]
-  /** Say something to Stet about the point in hand, or answer its question. */
+  /** Say something to Foureyes about the point in hand, or answer its question. */
   onSend: (id: string, text: string) => void
-  /** Ask Stet to read the passage in hand now. */
+  /** Ask Foureyes to read the passage in hand now. */
   onCheck: (id: string) => void
-  /** Go to the passage Stet offered: one of the point's, or a new one where the same thing recurs. */
+  /** Go to the passage Foureyes offered: one of the point's, or a new one where the same thing recurs. */
   onJump: (id: string, target: string | number) => void
   onSelectPass: (pass: ShapePass) => void
   /** Start a pass for what the writer asks now (empty for the editorial read) and read for it. */
   onNewPass: (focus: string) => void
-  /** Start a pass from what another person said: Stet splits it into points. */
+  /** Start a pass from what another person said: Foureyes splits it into points. */
   onNewReview: (name: string, feedback: string) => void
   /** Forget every point, score, and conversation about this file and ask what the first pass should read for. */
   onStartOver: () => void
@@ -106,7 +106,7 @@ export interface ShapeCardProps {
   onStepToLine: () => void
   /** Make what holds the score a new point of the pass on screen, and open it. */
   onAddPoint: (text: string) => void
-  /** Stet is scoring the pass on screen again after a point closed. */
+  /** Foureyes is scoring the pass on screen again after a point closed. */
   rescoring: boolean
   /** A passage the writer selected in the earlier draft to ask about, waiting for their question. */
   about: AskAbout | null
@@ -196,7 +196,7 @@ export function ShapeCard(p: ShapeCardProps) {
   const [answering, setAnswering] = useState<string[] | null>(null)
   /** The new draft starts blank (frontmatter and imports kept) rather than from this draft's text. */
   const [blank, setBlank] = useState(false)
-  /** Ask what a new draft answers; it starts blank by default when it answers feedback Stet found asks for a rewrite. */
+  /** Ask what a new draft answers; it starts blank by default when it answers feedback Foureyes found asks for a rewrite. */
   const askDraft = (ids: string[]) => {
     setBlank(p.passes.some((x) => ids.includes(x.id) && !!x.source?.rewrite))
     setAnswering(ids)
@@ -270,10 +270,10 @@ export function ShapeCard(p: ShapeCardProps) {
   )
   /** A new draft not yet read: the card shows what it answers while the writer rewrites, not the first-pass question. */
   const rewriting = !newPassOpen && !!pass.unasked && p.earlier.length > 0 && p.passes.length === 1
-  /** Once the draft has moved on, Stet offers the comparison once, as the conversation's last word. */
+  /** Once the draft has moved on, Foureyes offers the comparison once, as the conversation's last word. */
   const offer = rewriting && p.compareWith !== null && p.ctx.canDiscuss && (p.moved || p.comparing || !!p.compareError) && (!later || p.comparing || !!p.compareError) && (
     <li className="max-w-[92%] justify-self-start rounded-lg bg-bubble px-2.5 py-1.5 leading-[1.45]">
-      <Dots label="Stet" className="mb-1.5 pt-0.5" />
+      <Dots label="Foureyes" className="mb-1.5 pt-0.5" />
       {p.comparing
         ? `Reading Draft ${p.draft} against Draft ${p.compareWith}…`
         : `Draft ${p.draft} has moved on enough from Draft ${p.compareWith} to compare them: what it answered, what it lost, and what’s new.`}
@@ -298,7 +298,7 @@ export function ShapeCard(p: ShapeCardProps) {
   }, [faceKey])
   /** The question is showing: a new pass, or the first pass, which waits to be asked once there is something to read against. */
   const asking = !rewriting && (newPassOpen || !!pass.unasked)
-  /** What the writer types in the one box: sent to Stet, which reads for it, offers to go through feedback, or talks. */
+  /** What the writer types in the one box: sent to Foureyes, which reads for it, offers to go through feedback, or talks. */
   const [ask, setAsk] = useState('')
   /** A rewrite plan the writer is starting the next draft with, while they pick where it starts from. */
   const [planDraft, setPlanDraft] = useState<Plan | null>(null)
@@ -346,7 +346,7 @@ export function ShapeCard(p: ShapeCardProps) {
       >
         {planned ? <PointMark done={worked(x)} here={here} /> : <PassMark pass={x} />}
         <span className="min-w-0 flex-1 truncate">
-          {x.unasked ? 'Ask Stet' : `Pass ${p.passes.indexOf(x) + 1} · ${passLabel(x)}`}
+          {x.unasked ? 'Ask Foureyes' : `Pass ${p.passes.indexOf(x) + 1} · ${passLabel(x)}`}
         </span>
         {!x.unasked && <span className="shrink-0 text-[11px] text-muted">
           {x.points.filter((y) => y.status === 'done').length} of {x.points.length}
@@ -409,7 +409,7 @@ export function ShapeCard(p: ShapeCardProps) {
         ) : (
           <button className={menuItem} role="menuitem" onClick={resumeConversation}>
             <MessageCircle size={13} className="text-muted" aria-hidden="true" />
-            <span className="min-w-0 flex-1 truncate">Conversation with Stet</span>
+            <span className="min-w-0 flex-1 truncate">Conversation with Foureyes</span>
             <span className="shrink-0 text-[11px] text-muted">
               {talkMsgs.length} {talkMsgs.length === 1 ? 'message' : 'messages'}
             </span>
@@ -453,7 +453,7 @@ export function ShapeCard(p: ShapeCardProps) {
       )}
       {rewriting && (
         <button className={menuItem} role="menuitem" onClick={openPassQuestion}>
-          <Plus size={13} className="text-muted" aria-hidden="true" /> Have Stet read Draft {p.draft} fresh…
+          <Plus size={13} className="text-muted" aria-hidden="true" /> Have Foureyes read Draft {p.draft} fresh…
         </button>
       )}
       {p.compareWith !== null && p.ctx.canDiscuss && (
@@ -493,10 +493,10 @@ export function ShapeCard(p: ShapeCardProps) {
           >
             <span className="truncate">
               {planningFace === 'talk'
-                ? 'Talking with Stet'
+                ? 'Talking with Foureyes'
                 : planningFace === 'plan'
                   ? `The plan · ${plan!.passes.length} ${plan!.passes.length === 1 ? 'pass' : 'passes'}, ${planCount} ${planCount === 1 ? 'point' : 'points'}`
-                  : pass.unasked ? 'Ask Stet' : `Pass ${passIndex + 1} · ${passLabel(pass)}`}
+                  : pass.unasked ? 'Ask Foureyes' : `Pass ${passIndex + 1} · ${passLabel(pass)}`}
             </span>
             <ChevronDown size={12} className="shrink-0" aria-hidden="true" />
           </button>
@@ -572,7 +572,7 @@ export function ShapeCard(p: ShapeCardProps) {
     </div>
   )
 
-  /** What the new draft answers, from the last draft's passes: a person's words and points, or Stet's letter and points. */
+  /** What the new draft answers, from the last draft's passes: a person's words and points, or Foureyes's letter and points. */
   const yardsticks = p.earlier.at(-1)?.passes.filter((x) => p.answers.includes(x.id)) ?? []
   /** While rewriting: what the draft answers, in full until the writer starts talking, then folded to one row. */
   const showReview = reviewOpen ?? talkMsgs.length === 0
@@ -601,7 +601,7 @@ export function ShapeCard(p: ShapeCardProps) {
               x.impression && (
                 <>
                   <p className={`mt-2 mb-0 inline-flex items-center gap-1.5 ${label}`}>
-                    <PassMark pass={x} /> Stet’s letter on Draft {p.compareWith}
+                    <PassMark pass={x} /> Foureyes’s letter on Draft {p.compareWith}
                   </p>
                   <p className="m-0 leading-[1.5] text-muted">{x.impression.summary}</p>
                 </>
@@ -691,7 +691,7 @@ export function ShapeCard(p: ShapeCardProps) {
       </span>
     </div>
   )
-  /** Stet scores this pass 5 with nothing left: the pass ends on that. Line is the way on once no other pass has a point open either. */
+  /** Foureyes scores this pass 5 with nothing left: the pass ends on that. Line is the way on once no other pass has a point open either. */
   const done = passDone(pass)
   const ready = isReady(pass, p.passes)
   /** The first other pass with points still open, which keeps a finished pass from reading as ready for Line. */
@@ -708,11 +708,11 @@ export function ShapeCard(p: ShapeCardProps) {
     </button>
   )
   /** Below 5, what holds the score: offered as the next point wherever the pass ends, on the letter or on its last point. */
-  // A planned pass ends when its points are done: the plan is Stet's, so what it left out is not the writer's to linger on. Only an unplanned pass offers what holds the score.
+  // A planned pass ends when its points are done: the plan is Foureyes's, so what it left out is not the writer's to linger on. Only an unplanned pass offers what holds the score.
   const held = !pass.source && !pass.plan && impression?.held && !done ? impression.held : null
   const scoring = p.rescoring && !pass.source && (
     <p className="mt-4 mb-0 flex items-center gap-2 text-[13px] text-muted">
-      <Dots reading label="Stet, scoring the draft again" /> Scoring the draft again…
+      <Dots reading label="Foureyes, scoring the draft again" /> Scoring the draft again…
     </p>
   )
   const heldBox = held && !p.rescoring && (
@@ -827,7 +827,7 @@ export function ShapeCard(p: ShapeCardProps) {
           <button
             className="cursor-pointer border-0 bg-transparent p-0 text-left text-muted hover:border-0 hover:text-fg"
             onClick={p.onOpenBrief}
-            title="Stet's own reading. Open the brief to say it in your words."
+            title="Foureyes's own reading. Open the brief to say it in your words."
           >
             Reading for: {impression.readingFor}
           </button>
@@ -864,7 +864,7 @@ export function ShapeCard(p: ShapeCardProps) {
         </div>
       )}
       <p className={`mt-4 mb-1 ${label}`}>{pass.source.name}’s points, in order</p>
-      {points.length ? pointList : <p className="m-0 text-muted">Stet found nothing to work on in it.</p>}
+      {points.length ? pointList : <p className="m-0 text-muted">Foureyes found nothing to work on in it.</p>}
     </>
   ) : pass.compare && impression ? (
     <>
@@ -959,7 +959,7 @@ export function ShapeCard(p: ShapeCardProps) {
       <p className="mt-3 mb-0 text-muted">
         {p.reading ? 'Reading the whole piece…'
           : !p.ctx.canDiscuss ? 'Shape needs a model in the desktop app. You can still try the offline checks in Line.'
-          : 'No letter yet. Stet writes one when it reads the whole piece.'}
+          : 'No letter yet. Foureyes writes one when it reads the whole piece.'}
       </p>
     )
 
@@ -968,7 +968,7 @@ export function ShapeCard(p: ShapeCardProps) {
     <div className="mt-3 grid gap-2">
       <p className="m-0 text-[14px] leading-[1.4]">Start draft {p.draft + 1}?</p>
       <p className="m-0 leading-[1.5] text-muted">
-        Draft {p.draft} is kept as it stands, with its passes, and opens beside the new one. Stet reads the new draft fresh.
+        Draft {p.draft} is kept as it stands, with its passes, and opens beside the new one. Foureyes reads the new draft fresh.
       </p>
       <p className={`mt-1 mb-0 ${label}`}>Start from</p>
       <div className="-mx-2 grid gap-px" role="radiogroup" aria-label="Start from">
@@ -1069,7 +1069,7 @@ export function ShapeCard(p: ShapeCardProps) {
     const list = messages.current
     if (list) list.scrollTop = list.scrollHeight
   }, [faceKey, talk.length, waiting, planningFace, plan?.id])
-  /** What Stet just suggested, while nobody has said anything since. */
+  /** What Foureyes just suggested, while nobody has said anything since. */
   const last = talk.at(-1)
   const latestSaid = !waiting && last?.role === 'reader' ? last : null
   /** An offered passage the writer has already jumped to is no longer a suggestion. */
@@ -1082,7 +1082,7 @@ export function ShapeCard(p: ShapeCardProps) {
     setReply('')
   }
 
-  /** At most one thing to do next: Stet's suggestion, or a quiet line saying it reads the passage when the writer pauses. */
+  /** At most one thing to do next: Foureyes's suggestion, or a quiet line saying it reads the passage when the writer pauses. */
   const nextStep = (pt: Point) => {
     if (waiting) return null
     if (suggestion?.choices) {
@@ -1121,7 +1121,7 @@ export function ShapeCard(p: ShapeCardProps) {
     if (pt.brief && !pt.spots.length) return null
     return (
       <p className="mt-2.5 mb-0 text-[12px] leading-[1.5] text-muted">
-        <button className={link} onClick={() => p.onCheck(pt.id)} title="Stet reads the marked passage on its own when you pause after changing it">
+        <button className={link} onClick={() => p.onCheck(pt.id)} title="Foureyes reads the marked passage on its own when you pause after changing it">
           Check now
         </button>
         {where && <> · {where}</>}
@@ -1182,13 +1182,13 @@ export function ShapeCard(p: ShapeCardProps) {
       ) : (
         <>
           {nextStep(point)}
-          {/* The box stays under Stet's answers to a decision too: the writer may have a third. */}
+          {/* The box stays under Foureyes's answers to a decision too: the writer may have a third. */}
           {p.ctx.canDiscuss && (
             <div className="mt-3">
               <Composer
                 value={reply}
                 onChange={setReply}
-                placeholder={suggestion?.choices ? 'Or answer in your own words…' : point.brief ? 'Answer in your own words, or say what you changed…' : 'Ask Stet, or say what you changed…'}
+                placeholder={suggestion?.choices ? 'Or answer in your own words…' : point.brief ? 'Answer in your own words, or say what you changed…' : 'Ask Foureyes, or say what you changed…'}
                 disabled={waiting}
                 onSend={() => send(reply)}
               />
@@ -1206,11 +1206,11 @@ export function ShapeCard(p: ShapeCardProps) {
       {plan ? 'Plan again' : 'Plan the passes'} <ChevronRight size={12} aria-hidden="true" />
     </button>
   )
-  /** Stet just asked whether to plan: the answer, as a reply the writer can send with one click. Typing instead keeps talking. */
+  /** Foureyes just asked whether to plan: the answer, as a reply the writer can send with one click. Typing instead keeps talking. */
   const planOffer = p.ctx.canDiscuss && !talkBusy && lastTalk?.role === 'reader' && lastTalk.ready && (
     <li className="justify-self-end">{planButton}</li>
   )
-  /** Someone's feedback the conversation has not gone through yet: Stet just offered it, or it stays offered as a reply until their pass exists. */
+  /** Someone's feedback the conversation has not gone through yet: Foureyes just offered it, or it stays offered as a reply until their pass exists. */
   const pending = [...talkMsgs].reverse().find(({ feedback }) =>
     feedback && !p.passes.some(({ source }) => source?.name === feedback.name && source.feedback === feedback.text),
   )?.feedback
@@ -1254,7 +1254,7 @@ export function ShapeCard(p: ShapeCardProps) {
           researching={p.ctx.researchKey === TALK_KEY}
           error={p.ctx.errors[TALK_KEY] || null}
           canSend={p.ctx.canDiscuss}
-          placeholder={p.about ? 'What do you want to know about it?' : planningFace ? 'Reply to Stet…' : p.earlier.length ? 'Ask Stet about the rewrite…' : 'Ask Stet about the piece…'}
+          placeholder={p.about ? 'What do you want to know about it?' : planningFace ? 'Reply to Foureyes…' : p.earlier.length ? 'Ask Foureyes about the rewrite…' : 'Ask Foureyes about the piece…'}
           onSend={(text) => p.onTalkSend(text, 'talk', p.about ?? undefined)}
           about={p.about}
           onClearAbout={p.onClearAbout}
@@ -1470,7 +1470,7 @@ export function ShapeCard(p: ShapeCardProps) {
       )}
       {!showLetter && !asking && (
         <p className="mt-3 mb-0 leading-[1.5] text-muted" role="status">
-          Stet reads once there is a draft to read: a few paragraphs.
+          Foureyes reads once there is a draft to read: a few paragraphs.
         </p>
       )}
       {face}
@@ -1479,7 +1479,7 @@ export function ShapeCard(p: ShapeCardProps) {
         <div className="mt-3 flex min-h-0 flex-col border-t border-line pt-3">
           {(talkMsgs.length > 0 || offer) && fold(talkOpen, () => setTalkOpen((o) => !o), (
             <>
-              <MessageCircle size={13} className="text-muted" aria-hidden="true" /> Talking with Stet
+              <MessageCircle size={13} className="text-muted" aria-hidden="true" /> Talking with Foureyes
               <span className="text-muted">· {talkMsgs.length} {talkMsgs.length === 1 ? 'message' : 'messages'}</span>
             </>
           ))}

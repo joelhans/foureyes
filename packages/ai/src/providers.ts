@@ -13,7 +13,7 @@ export interface ProviderPreset {
   hint: string
   /** How to install the CLI. */
   helpURL: string
-  /** The program Stet runs. */
+  /** The program Foureyes runs. */
   program: 'claude' | 'codex'
   /** Placeholder for the model field. */
   modelHint: string

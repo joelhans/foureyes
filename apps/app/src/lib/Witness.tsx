@@ -44,7 +44,6 @@ function Iris({ look }: { look: Look }) {
   }
 }
 
-/** Also used at signature size under the wordmark. */
 export function Eye({ look = 'Inky', reader, pinId, active }: { look?: Look; reader?: Quartet[number]; pinId?: string; active?: boolean }) {
   const id = useId()
   const p = reader && personalities[reader.name]

@@ -1,6 +1,18 @@
-# Stet
+# Foureyes
 
 A writing tool where AI critiques and questions but never writes.
+
+It was called Stet until the rename. Everything a writer reads says
+Foureyes; these keep the old name on purpose, because saved work or an
+installed copy depends on them, so do not rename them: the bundle identifier
+`dev.stet.app` (it names the data folder) and `stet.json`; the browser keys
+`stet:…`; in sync, the `stet-sync-v1` key salt, the `stet:files` index, the
+`stet-sync:` setup code and the `STET_SYNC_*` variables; the `stet` line type
+and copy source in recordings; and `DROPPED_REPLY` in `sessionStore.ts`. The
+crate and its binary stay `stet`, as do the `@stet/*` packages and `stet-*`
+CSS classes. In `tauri.conf.json`, the MSI `upgradeCode` is the one Stet's
+installer had, and the `.deb` and `.rpm` replace the `stet` package, so an
+update takes the old app's place.
 
 ## Non-negotiables
 
@@ -24,7 +36,7 @@ A writing tool where AI critiques and questions but never writes.
   Shape point, turning to a point nothing has been said about, a pause
   after changing the passage a point is on, and research, which is slow
   and costly and runs only in answer to something the writer sent, when
-  Stet's reply to it names a fact to check), as a critic that reads each step once (each Shape pass,
+  Foureyes's reply to it names a fact to check), as a critic that reads each step once (each Shape pass,
   and Line). Shape works through points in a floating card; Line's notes
   arrive as pins beside the draft and the reader follows up only on those
   notes as the writer edits (revisits). New concerns wait for "Read again"
@@ -36,7 +48,7 @@ A writing tool where AI critiques and questions but never writes.
   no DOM or platform imports; they are unit-tested without a browser or Tauri.
 - The Rust side spawns only `claude`, `codex`, `gh`, and `git` (Joel's
   call; changing the list is his to decide). `git` runs only to refresh
-  Stet's own research clones: the exact argument lists in `GIT_ALLOWED`
+  Foureyes's own research clones: the exact argument lists in `GIT_ALLOWED`
   (`commands.rs`, mirrored in `packages/ai/src/repos.ts`) and only inside
   `repos/` in the app's data folder. GitHub access goes through the
   writer's own `gh` login, never a stored token. The one exception is the
@@ -49,14 +61,14 @@ A writing tool where AI critiques and questions but never writes.
   CLIs the writer already logs into (spawned by the Rust side, never a stored
   token). There are no HTTP providers and no API keys (removed for v0.6.0).
   Do not add a server component or a web/mobile build. The one exception
-  is Stet Sync (`apps/sync`, Joel's call, Dec 19, 2026): an optional,
+  is Foureyes Sync (`apps/sync`, Joel's call, Dec 19, 2026): an optional,
   self-hosted server the writer runs themselves (nobody runs one for
   others) that keeps a PR file's session, brief and uncommitted text the
   same on every machine. It stores only ciphertext: the app encrypts with
   the writer's sync secret before anything leaves the machine, and names
   documents by an HMAC of the file's identity. It is never between the
   writer and a model. Its address, its token and the secret are kept in
-  Stet's settings on each machine (`Settings.sync`), and the app talks to
+  Foureyes's settings on each machine (`Settings.sync`), and the app talks to
   no other server.
 
 ## Layout
@@ -98,7 +110,7 @@ A writing tool where AI critiques and questions but never writes.
   an optional house `guide` (text the reader judges by), and
   `onImpression`; the heuristic word counts (long paragraph, long sentence)
   run only at `line`.
-- `packages/sync` — Stet Sync's client, pure TypeScript on WebCrypto and
+- `packages/sync` — Foureyes Sync's client, pure TypeScript on WebCrypto and
   Automerge (its WebAssembly loads only once sync is on, `initSync`).
   `crypto.ts`: one 32-byte secret gives an AES-GCM key that seals every
   chunk (bound to its document) and an HMAC key that names documents.
@@ -109,7 +121,7 @@ A writing tool where AI critiques and questions but never writes.
   plus the draft as Automerge text; `write(before, after, text)` records
   only what changed since `before`, so a key another machine added and
   this one has not shown is never removed. `client.ts` (`SyncedFile`):
-  the local copy in the data folder is what Stet works from; changes
+  the local copy in the data folder is what Foureyes works from; changes
   push 1.5 s after they settle (`saveSince` the server's mirror), a long
   poll brings in other machines' chunks (`beforeRemote` lets the app write
   what it holds first), and past 200 chunks a machine catches up and
@@ -159,12 +171,12 @@ A writing tool where AI critiques and questions but never writes.
   function components with hooks, styled with Tailwind 4 utilities inline.
   `app.css` holds the `@theme static` tokens, base `button`/input styling,
   the `.field`/`.brief-input`/`.brief-blank` component classes, and the CodeMirror `.cm-*`
-  overrides. Stet looks like paper and ink with one accent color
+  overrides. Foureyes looks like paper and ink with one accent color
   (`--color-accent`, mauve; `accent-soft`/`accent-deep` derive from it in
   oklch) that marks everywhere the critic has been: pins, the pill, the dotted
-  underline on quoted text, counts, the wordmark's dots. A second color,
+  underline on quoted text, counts, the wordmark. A second color,
   mint (`--color-done`, `done-soft`), marks only what is done: a closed
-  note's check, and a finished update (the bar saying a new Stet is
+  note's check, and a finished update (the bar saying a new Foureyes is
   ready or that this one is newest, and its Restart). Use the token
   utilities (`bg-wash`, `text-accent-deep`, `text-warn`, `text-caution`…),
   never raw hex in components or CodeMirror themes (the draft's markup
@@ -176,8 +188,10 @@ A writing tool where AI critiques and questions but never writes.
   (Manrope for everything but the draft, wordmark and app icon included, and
   iA Writer Duo for the draft by default; both OFL). Icons come from `lucide-react` (and `lucide` inside CodeMirror
   widgets); no unicode glyphs for controls. `src/lib/Wordmark.tsx` is the
-  logo: "stet" over four dots that animate while the critic reads. The app
-  icon (Manrope 600 "s" over three accent dots) is generated from
+  logo: "foureyes" in the accent, its o the app icon's eye (`witness.css`: open
+  at rest, scanning while the critic reads, shut while the writer writes).
+  `Dots`, beside it, is the reader's signature in a thread. The app
+  icon (that eye, looking sideways, on a mint tile) is generated from
   `src-tauri/icons/source.png` with `tauri icon`. macOS alone expects the
   rounded square inset to 824 of 1024 px with a transparent margin, or the
   Dock draws it larger than its neighbours, so `icon.icns` comes from
@@ -187,10 +201,10 @@ A writing tool where AI critiques and questions but never writes.
   Shared dialog pieces live in `src/lib/Dialog.tsx`.
   `src/editor/` holds the CodeMirror pieces: `syntax.ts` (Markdown/MDX + YAML
   frontmatter highlighting), `find.ts` (find and replace: CodeMirror's own
-  search with Stet's bar across the top, ⌘F, a match count, match case,
+  search with Foureyes's bar across the top, ⌘F, a match count, match case,
   Replace and Replace all; matches are a warm highlighter tint, never the
-  accent), `contextMenu.ts` (right-clicking either draft opens Stet's own
-  native menu, `platform.contextMenu`: Ask Stet about this passage while
+  accent), `contextMenu.ts` (right-clicking either draft opens Foureyes's own
+  native menu, `platform.contextMenu`: Ask Foureyes about this passage while
   asking is on, Cut, Copy, Paste, Select All, Find…, never the system's
   Writing Tools; Option-right-click on macOS, Shift elsewhere, opens the
   system menu whole; Linux keeps the system menu, which has no writing
@@ -248,7 +262,7 @@ A writing tool where AI critiques and questions but never writes.
   whose span is being revisited reads "reading again…" in place of "edited".
   In a `Thread`, what the reader says sits on plain gray (`--color-bubble`),
   its Markdown drawn (paragraphs, lists, bold, italic, `code`; `Markdown`
-  in `Thread.tsx`), signed with the wordmark's four dots (`Dots` from `Wordmark.tsx`; they
+  in `Thread.tsx`), signed with four dots (`Dots` from `Wordmark.tsx`; they
   animate while a reply is pending), and what the writer says on the accent
   with no label.
   Everything else about the reader lives in `src/lib/ReaderPill.tsx`, the
@@ -273,7 +287,7 @@ A writing tool where AI critiques and questions but never writes.
   the last read threw ("Sign in again" when the CLI's login ended and
   "Limit reached" when the plan's usage ran out, with the one step on hover:
   `cliTrouble` in `packages/ai/src/cli.ts`, `failureLabel`). The header carries nothing about the reader: the
-  wordmark's dots animate while it reads. The header only names the
+  wordmark's eye scans while it reads. The header only names the
   file: the name (with " •" while unsaved), the draft, its word count
   (prose only, `proseOf`; "49 of 291 words" while there is a selection;
   `onWords` from `Editor.tsx`), the PR's repo and branch, and Commit only
@@ -282,7 +296,7 @@ A writing tool where AI critiques and questions but never writes.
   (`platform/tauriMenu.ts`, built from the webview with Tauri's menu API
   and set once; App's `menuActions` are what each item calls, and
   `platform.menu.update` enables Commit, Open PR on GitHub, Export Session… and Earlier
-  Draft and fills Open Recent): Stet (About, Check for updates…,
+  Draft and fills Open Recent): Foureyes (About, Check for updates…,
   Settings… ⌘,, Hide, Quit),
   File (New ⌘N, Open… ⌘O, Open PR… ⌘⇧O, Open Recent, Save ⌘S, Commit to
   Branch… ⌘⇧C, Pull from Branch, Open PR on GitHub, Export Session…, Replay
@@ -291,7 +305,7 @@ A writing tool where AI critiques and questions but never writes.
   Find… ⌘F), View (Brief ⌘⇧B, Reader Card ⌘⇧L, Notes in Margin ⌘⇧M,
   Earlier Draft ⌘⇧D, Read Again ⌘R, Full Screen), Window, and Help (Show
   welcome screen, the first-run screen again). On Windows
-  and Linux Settings and Quit sit in File and Check for updates… and About Stet
+  and Linux Settings and Quit sit in File and Check for updates… and About Foureyes
   (with the version, passed in since only macOS fills it) in Help.
   The chosen CLI's login is looked at on launch, every six hours, and
   when the window comes back (`checkLogin`, no model call); a bar over
@@ -299,15 +313,15 @@ A writing tool where AI critiques and questions but never writes.
   three days or either CLI is signed out, with the one command that fixes
   it (`loginWarning` in `packages/ai/src/cli.ts`). OK hides that message
   until it changes, and signing in again in a terminal clears it.
-  Stet updates itself (`tauri-plugin-updater`, `platform.checkForUpdate`):
+  Foureyes updates itself (`tauri-plugin-updater`, `platform.checkForUpdate`):
   a few seconds after launch and twice a day it quietly looks for a newer
   release (`latest.json` on GitHub's latest release, signed with the
   updater key whose public half is in `tauri.conf.json`) and downloads it;
-  a bar over the draft then says "Stet 0.7.0 is ready" with What's new?
+  a bar over the draft then says "Foureyes 0.7.0 is ready" with What's new?
   (the release's page on GitHub, in the browser), Restart and
   Later. Restart asks about unsaved edits like Quit, writes the session,
   installs, and relaunches (`installUpdate` in App). A quiet check that
-  fails says nothing; Check for updates… says how it went. Quit (⌘Q) is Stet's own item that closes the window, and closing it
+  fails says nothing; Check for updates… says how it went. Quit (⌘Q) is Foureyes's own item that closes the window, and closing it
   any way asks Save, Don't save or Cancel when the draft has unsaved edits,
   as New, Open, Open Recent, the sample and Open PR do (`leaveDraft`,
   `platform.onWindowClose`). The window opens maximized on the first
@@ -331,7 +345,7 @@ A writing tool where AI critiques and questions but never writes.
   `docs/plan-docked-letter.md`);
   `Session.passes`, never empty, and `Session.activePass`). Every pass shares
   the draft's conversation (`TALK_KEY`; old `piece:` threads join it on load), a
-  `Thread` under the letter and on the rewriting face ("Ask Stet about the
+  `Thread` under the letter and on the rewriting face ("Ask Foureyes about the
   rewrite…"), and the reader hears every pass's points so a new pass does
   not repeat them. In a later draft that conversation (and a lookup from
   it) also carries the draft set aside and the feedback the new one
@@ -340,7 +354,7 @@ A writing tool where AI critiques and questions but never writes.
   was lost. With that conversation under it, the face above keeps its
   room and only the conversation scrolls, its box at the foot (`Thread`'s
   `fill`). Selecting text in the earlier draft's pane, or in the working
-  draft while at Shape, shows an "Ask Stet" chip under the selection
+  draft while at Shape, shows an "Ask Foureyes" chip under the selection
   (`editor/ask.ts`, a CodeMirror tooltip) that quotes the passage over
   that box (`DiscussionMessage.about`).
   Shape lives in `ShapeCard.tsx`: the dock's body at Shape, at the top of
@@ -353,11 +367,11 @@ A writing tool where AI critiques and questions but never writes.
   request in full ("You asked: …"), the summary, "What works", and "What
   would raise it, in order" (each point clickable), then one button, Start
   with point 1, or Pick up at point N once started (`ShapePass.current`,
-  `currentPoint`). A point: its text, Stet's latest message about it
+  `currentPoint`). A point: its text, Foureyes's latest message about it
   (earlier ones fold behind "Show N earlier messages"), at most one next
-  step, and one reply box ("Ask Stet, or say what you changed…"). Each point keeps its own thread, keyed by its id (an old
+  step, and one reply box ("Ask Foureyes, or say what you changed…"). Each point keeps its own thread, keyed by its id (an old
   note's thread came with it). The point is worked by `pointTurn`
-  (`packages/ai/src/point.ts`, `talkPoint` in App): Stet opens a point
+  (`packages/ai/src/point.ts`, `talkPoint` in App): Foureyes opens a point
   nothing has been said about (what the reader runs into, the first move);
   after a pause (`IDLE_MS_AI`) in which the writer changed the passage in
   hand (`touchPoint`, once per change), or on Check now, it judges that
@@ -368,11 +382,11 @@ A writing tool where AI critiques and questions but never writes.
   thing recurs, kept only when the words are in the draft; "One more thing…
   Ready to jump there?"), `suggestLookup` (a lookup, which runs at once), or `choices` (two
   answers to a decision, sent as the writer's reply). Otherwise the card
-  shows only Check now and Show me where. When Stet finds every place works it marks the
-  point done ("Stet marked as Done") and the card offers Next point. Mark
-  done in the menu closes it whatever Stet thinks; Stet says once what the
+  shows only Check now and Show me where. When Foureyes finds every place works it marks the
+  point done ("Foureyes marked as Done") and the card offers Next point. Mark
+  done in the menu closes it whatever Foureyes thinks; Foureyes says once what the
   reader would still run into and accepts it. Each point that closes,
-  either way, has Stet score the draft again (`rescore` in
+  either way, has Foureyes score the draft again (`rescore` in
   `packages/ai/src/point.ts`, `rescorePass` in App): one small call that
   returns the score, the summary sentence, and below 5 what holds it
   there (`Impression.held`: one move, never wording), judged on the draft
@@ -402,7 +416,7 @@ A writing tool where AI critiques and questions but never writes.
   conversation planned together under "Planned in your conversation"
   with Open the conversation (the plan face, which leads with the plan's
   reasons and folds the conversation above it), or one "Conversation with
-  Stet · N messages" row for one that planned nothing yet; other finished passes, folded under "N finished"
+  Foureyes · N messages" row for one that planned nothing yet; other finished passes, folded under "N finished"
   once there are three; New pass…; and Earlier drafts, one row each that
   unfolds to its passes, read only. The ⋯ in the corner holds what to do
   now: Read the letter, Skip this point for now and Mark done (or Reopen)
@@ -413,8 +427,8 @@ A writing tool where AI critiques and questions but never writes.
   "What’s on your mind?" over a reply box ("Ask for a read,
   paste feedback, or think out loud…"), a few starter chips written by
   the app (`FOCUS_STARTERS`) that read at once, and Editorial read.
-  Anything typed goes to Stet as a turn of
-  the draft's one conversation (below), and the turn says what Stet made
+  Anything typed goes to Foureyes as a turn of
+  the draft's one conversation (below), and the turn says what Foureyes made
   of it: a message that only asks for a read (`DiscussionMessage.read`)
   reads for the writer's words at once; one that pastes someone's
   feedback (`DiscussionMessage.feedback`: whose, and their words from
@@ -429,14 +443,14 @@ A writing tool where AI critiques and questions but never writes.
   face quotes what they wrote and lists "Dana’s points, in order"; it
   has no score (a person icon, `PassMark`, where the dots go, and the
   pill reads "Dana · Point 1 of 4"), the model never reads for it, and
-  Stet works its points as the person meant them (`PointSubject.from`).
+  Foureyes works its points as the person meant them (`PointSubject.from`).
   A person's pass is Shape only.
   Anything else is that conversation (also in the pass menu, so it works
-  before a brief; the card and pill read "Talking with Stet") (`talkTurn` in `packages/ai/src/talk.ts`, `talk` in
+  before a brief; the card and pill read "Talking with Foureyes") (`talkTurn` in `packages/ai/src/talk.ts`, `talk` in
   App; one per draft, `TALK_KEY` in `Session.discussions`): the writer
   pastes notes or thinks out loud, and replies run as long as the question
-  needs, laying out options with their costs. When Stet judges it settled
-  it asks (`ready`), and Plan the passes waits under its reply. The writer can also use Plan the passes before Stet asks, or ask in words (`plan` in `talkSchema` calls `proposePlan`). A read finishing never turns the card away from the talk, and a new message from New pass joins the draft's one conversation rather than starting another. `proposePlan` returns
+  needs, laying out options with their costs. When Foureyes judges it settled
+  it asks (`ready`), and Plan the passes waits under its reply. The writer can also use Plan the passes before Foureyes asks, or ask in words (`plan` in `talkSchema` calls `proposePlan`). A read finishing never turns the card away from the talk, and a new message from New pass joins the draft's one conversation rather than starting another. `proposePlan` returns
   a `Plan` on its reply (`DiscussionMessage.plan`): why this order, at
   most `MAX_PLAN_PASSES` (4) passes of at most `MAX_POINTS` points with
   their verbatim passages, one sentence per part of the brief the talk
@@ -463,7 +477,7 @@ A writing tool where AI critiques and questions but never writes.
   instead of the old reason. Once a comparison pass exists, a new pass
   no longer offers to compare again (the menu still does); the letter as it first read folds under one line.
   When every point is
-  done the card offers New pass and On to Line; when Stet's own pass also
+  done the card offers New pass and On to Line; when Foureyes's own pass also
   scores 5 (`passDone` in `sessionStore.ts`) it reads "This pass is done"
   in mint, naming the first other pass with a point still open and
   offering to go there, and only once no pass has one (`isReady`) "Ready
@@ -493,14 +507,14 @@ A writing tool where AI critiques and questions but never writes.
   stands (text, notes, passes, conversations, what was read) and starts
   the next clean with that text and a first pass that asks what to read for; the brief
   carries over. Until that first pass is asked, the card shows what the
-  new draft answers (a person's words and points, or Stet's letter and
+  new draft answers (a person's words and points, or Foureyes's letter and
   points, from the last draft) while the writer rewrites, under one row
   ("Theo's review · 5 points") that folds it, open until the writer first
-  talks with Stet; the conversation under it folds the same way
-  ("Talking with Stet"). Once the draft has moved on, Stet offers the
+  talks with Foureyes; the conversation under it folds the same way
+  ("Talking with Foureyes"). Once the draft has moved on, Foureyes offers the
   comparison once as the conversation's last word (Compare, or Not yet,
   which leaves it in the menu; `Thread`'s `footer`). The pass header is
-  only a ⋯ menu in the corner then, with "Have Stet read Draft 2 fresh…"
+  only a ⋯ menu in the corner then, with "Have Foureyes read Draft 2 fresh…"
   and Compare; Read again is gone from the pill, since nothing reads the
   new draft until the writer asks. The pill reads "Rewriting". The header reads "Draft 2" beside the file name, joined to the Draft 1 toggle. The
   last draft sits read only beside the working one from the start
@@ -525,7 +539,7 @@ A writing tool where AI critiques and questions but never writes.
   card's first question offers "Compare with Draft 1"; the menu always
   has it. One call reads both drafts (as prose), the brief, the guide,
   and the feedback the draft answers (`Session.answers`: a person's
-  words whole, or Stet's letter with its points and their state), and
+  words whole, or Foureyes's letter with its points and their state), and
   returns the new score and sentence, `answered` (each ask: met,
   partly, or not), `lost` (what the old draft did well, quoting it),
   `added` (at most `MAX_ADDED` new problems), and ordered points. A
@@ -536,7 +550,7 @@ A writing tool where AI critiques and questions but never writes.
   sections, and whose points are worked like any other. A point that
   recalls the old draft (`Point.was`) marks that passage in the pane
   with the brace labeled "was" (`setHere` takes a label) and opens the
-  pane; Stet hears it as what the earlier draft had.
+  pane; Foureyes hears it as what the earlier draft had.
   The bridge: `splitFeedback` also says when a person's feedback asks
   for a different piece rather than changes in places (`rewrite`, one
   sentence why, kept on `ShapePass.source.rewrite`; a reason that hands
@@ -576,18 +590,18 @@ A writing tool where AI critiques and questions but never writes.
   against the last snapshot; `draftAt` names it), every edit to the working
   draft with its time, CodeMirror `userEvent` and changes (`edits` lines, a
   burst of typing per line; `Editor`'s `onEdit`), what the writer copied or
-  cut anywhere in Stet (`copy` lines), and what the writer and Stet did
+  cut anywhere in Foureyes (`copy` lines), and what the writer and Foureyes did
   (`writer`, `stet` lines), one JSON object per line under `recordings/` in
   the app's data folder, each carrying `h`, a SHA-256 over the line and the
   `h` before it (`RECORDING_FORMAT` 3; format 1 recordings still replay,
-  and new lines chain on from them). Text Stet Sync brings in from another
+  and new lines chain on from them). Text Foureyes Sync brings in from another
   computer is a `sync` edit (`replaceDoc`'s `from`, the `fromDisk`
   annotation); a synced file's recording joins each computer's sittings,
   and replay plays every sitting's own copy of the draft together in time,
   giving synced text the marks it has in the log that produced it (matched
   by text, so the computers' clocks may disagree) and following each
   computer's hash chain on its own. A reset keeps it. File ▸ Export
-  Session… writes it out as `<name>.stet-session.jsonl` with the session
+  Session… writes it out as `<name>.foureyes-session.jsonl` with the session
   and brief as they stand on the last line (outside the chain). It exists
   to replay real sessions against changed prompts, and as a provenance log:
   File ▸ Replay Session… (or Replay… under the checkbox; `ReplayPage.tsx`
@@ -598,7 +612,7 @@ A writing tool where AI critiques and questions but never writes.
   before it, else it matched nothing. It also opens an exported session
   file. The page and `docs/provenance.md` say what it cannot show: the
   writer's computer writes the log, so it is evidence, not proof, and it
-  covers only what happened in Stet. Nothing is sent anywhere.
+  covers only what happened in Foureyes. Nothing is sent anywhere.
   Its House guide holds an optional guide (`HouseGuide`: a file the writer
   picked, re-read from its path before each run on desktop; `readGuide`).
   Per-note replies use `Thread.tsx`. Every reply box is its `Composer`:
@@ -609,14 +623,14 @@ A writing tool where AI critiques and questions but never writes.
   under it.
   Research: its Research category lists sources (`Settings.research`,
   `ResearchSources`: folders the writer picked, usually local clones of
-  repos; GitHub repos by `owner/repo` (`parseRepo`), which Stet clones
+  repos; GitHub repos by `owner/repo` (`parseRepo`), which Foureyes clones
   itself (`repos.ts`: a shallow `gh repo clone` into
   `<data>/repos/<owner>/<repo>` the first time, then `git fetch --depth 1`
   and `reset --hard FETCH_HEAD` with `gh` as credential helper before each
   lookup, `syncClones` in App; a clone that cannot update is read as it
   is) and passes to `research()` as `clones`, read like folders; and MCP
   server names from their own Claude Code setup outside any
-  project; the server box autocompletes from `claude mcp list`, read once the first time it is focused). Stet keeps paths and
+  project; the server box autocompletes from `claude mcp list`, read once the first time it is focused). Foureyes keeps paths and
   names, never credentials. There is no Look it up button: a
   reply decides; `research()` in `packages/ai/src/research.ts` runs `claude -p`
   directly (Claude only, whatever the provider for notes, and off unless
@@ -634,7 +648,7 @@ A writing tool where AI critiques and questions but never writes.
   own abort and busy state in App (`lookUp`, `researchKey`), so a reply
   elsewhere does not cancel it.
   A conversation or point reply cannot search itself: when the writer asks
-  for a lookup, or the answer rests on a fact Stet does not have, the reply
+  for a lookup, or the answer rests on a fact Foureyes does not have, the reply
   says in a sentence what it is checking and carries `suggestLookup`, and
   App runs that lookup right after it (`lookUp`; a Stop link ends it). The
   reply prompts are told whether a lookup can run now (`canLookUp`: desktop,
@@ -670,7 +684,7 @@ A writing tool where AI critiques and questions but never writes.
   of met marks the note `resolved` (a `NoteStatus`), never removes it. A
   reply in a note's thread that the reader calls settled (`resolved` in
   `discussionSchema`) closes the note the same way; either reply carries
-  `DiscussionMessage.resolved` and the thread shows "Stet marked as Done"
+  `DiscussionMessage.resolved` and the thread shows "Foureyes marked as Done"
   under it. A note or reply that finds a problem ends on one move to try,
   specific enough to act on, never the words. Its
   `reread()` is the pill's "Read again": everything from scratch, with the
@@ -681,7 +695,7 @@ A writing tool where AI critiques and questions but never writes.
   `reading.ts` marks their lines (the whole-piece pass draws nothing).
   The model does not read a file until its draft has `READ_MIN_WORDS`
   (150) words of prose (the offline checks still run); the pill reads
-  "Waiting for a draft" and the card "Stet reads once there is a draft to
+  "Waiting for a draft" and the card "Foureyes reads once there is a draft to
   read". The brief is optional and nothing waits on it. It opens over
   the dock's body (`BriefLetter.tsx`, from View ▸ Brief ⌘⇧B, the card's
   menu, or "Reading for" on a letter;
@@ -691,7 +705,7 @@ A writing tool where AI critiques and questions but never writes.
   the next, Backspace on an empty one removes it). Each label sits over its blank, one column at the dock's width; a
   beat's number sits inside its blank. Blanks grow as the writer types and
   refit when their width changes. A brief point (tagged e.g. "Audience",
-  its segment dashed) is worked like any point; when Stet marks
+  its segment dashed) is worked like any point; when Foureyes marks
   it done after a reply, `talkPoint` saves that reply as the part
   (`answerBrief`), word for word. Questions saved by the old brief review
   (`briefReview`) load as brief points at the head of the active pass, and
@@ -735,7 +749,7 @@ A writing tool where AI critiques and questions but never writes.
   On launch, until the writer has opened or saved a draft of their own
   (Open Recent holds something other than the sample, which never joins
   it: `isSample`), `Welcome.tsx` fills the window; Help ▸ Show welcome
-  screen brings it back any time: what Stet is in a line, whether `claude`
+  screen brings it back any time: what Foureyes is in a line, whether `claude`
   and `codex` are installed and signed in (`checkLogin` in
   `packages/ai/src/cli.ts`: `claude auth status` and `codex login status`,
   no model call) with the one command that fixes each, and Try it on a
@@ -743,7 +757,7 @@ A writing tool where AI critiques and questions but never writes.
   read should find and a brief already filled, written once to `sample/`
   in the app's data folder so it keeps its notes like any file), Open a
   draft, or a blank page.
-  Sync (`lib/sync.ts`, Settings ▸ Sync, `docs/plan-sync.md`): with a Stet
+  Sync (`lib/sync.ts`, Settings ▸ Sync, `docs/plan-sync.md`): with a Foureyes
   Sync server set, a file opened from GitHub, by its PR or its branch
   (only those: a local file has no name that is the same on every machine), is the same on every machine the writer
   turns sync on: the session, brief, PR record, the recording switch, and
@@ -804,7 +818,7 @@ A writing tool where AI critiques and questions but never writes.
   copies of the app's. The components draw the app's own pieces from
   markup (`DockRow`, `ShapeLetter`, `ReviewSplit`, `DraftsCompare`,
   `Wordmark`); `HeroDraft` plays a Shape point being worked (the writer
-  types, Stet opens the point, the writer changes the passage, Stet marks
+  types, Foureyes opens the point, the writer changes the passage, Foureyes marks
   it done) and shows its final state with reduced motion or without
   JavaScript. Keep its copy true to what the app does now: the reader
   never writes, and the page shows no model wording landing in a draft.
@@ -813,7 +827,7 @@ A writing tool where AI critiques and questions but never writes.
   pre-releases are skipped by `/releases/latest`. `Dockerfile` (built from
   the repository root) serves `dist` with Caddy (`Caddyfile`) on `$PORT`,
   8080 by default.
-- `apps/sync` — Stet Sync's server (`@stet/sync-server`): Node with its
+- `apps/sync` — Foureyes Sync's server (`@stet/sync-server`): Node with its
   built-in SQLite and no dependencies, run as TypeScript (`node
   src/main.ts`). A mailbox per document: chunks in arrival order and at
   most one snapshot standing for every chunk up to its `upto`; `GET

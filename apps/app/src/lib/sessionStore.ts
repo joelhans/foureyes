@@ -59,7 +59,7 @@ export interface ShapePass {
   unasked?: boolean
   /** The point the writer last opened in the card; unset until they start working the points. */
   current?: string
-  /** A person's pass: whose feedback it is and what they said, whole. Its points are theirs, split by Stet; it has no letter and no score. */
+  /** A person's pass: whose feedback it is and what they said, whole. Its points are theirs, split by Foureyes; it has no letter and no score. */
   source?: { name: string; feedback: string; rewrite?: string }
   /**
    * A comparison pass: the working draft read against an earlier one
@@ -92,10 +92,10 @@ export const currentPoint = (pass: ShapePass): Point | undefined => {
   return at?.status === 'open' ? at : (pass.points.find((x) => x.status === 'open') ?? at ?? pass.points[0])
 }
 
-/** This pass is finished: Stet's own pass, scored 5 with every point done. A person's pass has no score, so it is never done this way. */
+/** This pass is finished: Foureyes's own pass, scored 5 with every point done. A person's pass has no score, so it is never done this way. */
 export const passDone = (pass: ShapePass): boolean => !pass.source && pass.impression?.score === 5 && pass.points.every((x) => x.status === 'done')
 
-/** Nothing stands between the piece and its reader at Shape: this pass is done and no pass on the draft, Stet's or a person's, has a point left open. */
+/** Nothing stands between the piece and its reader at Shape: this pass is done and no pass on the draft, Foureyes's or a person's, has a point left open. */
 export const isReady = (pass: ShapePass, passes: ShapePass[]): boolean => passDone(pass) && passes.every((p) => p.points.every((x) => x.status === 'done'))
 
 /** The word count a pass asked for: fixed when it began, or for a pass from before that, a total its request names. */

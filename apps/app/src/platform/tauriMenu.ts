@@ -58,7 +58,7 @@ export function tauriMenu(): AppMenu {
     const recent = await Submenu.new({ text: 'Open Recent', enabled: false, items: [] })
     const settings = item(mac ? 'Settings…' : 'Settings', 'CmdOrCtrl+,', (a) => a.settings())
     // Quit closes the window rather than ending the app outright, so unsaved edits are asked about first (`onWindowClose`); the app ends with its last window.
-    const quit: MenuItemOptions = { text: mac ? 'Quit Stet' : 'Quit', accelerator: 'CmdOrCtrl+Q', action: () => void getCurrentWindow().close() }
+    const quit: MenuItemOptions = { text: mac ? 'Quit Foureyes' : 'Quit', accelerator: 'CmdOrCtrl+Q', action: () => void getCurrentWindow().close() }
 
     const file = await Submenu.new({
       text: 'File',
@@ -96,7 +96,7 @@ export function tauriMenu(): AppMenu {
     const view = await Submenu.new({
       text: 'View',
       items: [
-        item('Ask Stet in Write', 'CmdOrCtrl+Shift+K', (a) => a.chorus()),
+        item('Ask Foureyes in Write', 'CmdOrCtrl+Shift+K', (a) => a.chorus()),
         item('Brief', 'CmdOrCtrl+Shift+B', (a) => a.brief()),
         item('Reader Card', 'CmdOrCtrl+Shift+L', (a) => a.card()),
         item('Notes in Margin', 'CmdOrCtrl+Shift+M', (a) => a.margin()),
@@ -112,10 +112,10 @@ export function tauriMenu(): AppMenu {
     // On macOS About and Check for updates sit in the app menu; elsewhere they end Help. The name and version are passed
     // because only macOS fills them in itself, and the version is what a bug report asks for.
     const about: PredefinedMenuItemOptions = {
-      text: 'About Stet',
+      text: 'About Foureyes',
       item: {
         About: {
-          name: 'Stet',
+          name: 'Foureyes',
           version: await getVersion(),
           comments: 'A writing tool that reads and asks. It never writes.',
           copyright: '© 2026 Joel Hans',
@@ -129,7 +129,7 @@ export function tauriMenu(): AppMenu {
     const menus: Submenu[] = [file, edit, view]
     if (mac) {
       const app = await Submenu.new({
-        text: 'Stet',
+        text: 'Foureyes',
         items: [
           { item: { About: null } },
           ...update,

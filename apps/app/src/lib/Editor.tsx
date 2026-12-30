@@ -32,7 +32,7 @@ export interface EditorProps {
   onLayout: () => void
   /** Undo or redo moved the PR's base back or forward with the text (see `prBase`). */
   onPrBase: (pr: PrFile) => void
-  /** Ask Stet about the selected passage; null while asking is off. */
+  /** Ask Foureyes about the selected passage; null while asking is off. */
   onAsk: ((quote: string) => void) | null
   /** Words of prose in the draft and in the selection (0 without one), on load and whenever either changes. */
   onWords: (words: number, selected: number) => void

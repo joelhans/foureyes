@@ -5,9 +5,9 @@ describe('sealing', () => {
   it('opens only with the same secret, for the same document, untouched', async () => {
     const secret = newSecret()
     const keys = await deriveKeys(secret)
-    const words = new TextEncoder().encode('Why I made Stet')
+    const words = new TextEncoder().encode('Why I made Foureyes')
     const sealed = await seal(keys, 'doc-a', words)
-    expect(new TextDecoder().decode(await unseal(await deriveKeys(secret), 'doc-a', sealed))).toBe('Why I made Stet')
+    expect(new TextDecoder().decode(await unseal(await deriveKeys(secret), 'doc-a', sealed))).toBe('Why I made Foureyes')
     await expect(unseal(keys, 'doc-b', sealed)).rejects.toThrow()
     await expect(unseal(await deriveKeys(newSecret()), 'doc-a', sealed)).rejects.toThrow()
     const raw = fromBase64(sealed)
@@ -34,7 +34,7 @@ describe('setup codes', () => {
   })
 
   it('say what is wrong with one that is not whole', () => {
-    expect(() => decodeSetup('hello')).toThrow(/not a Stet setup code/)
+    expect(() => decodeSetup('hello')).toThrow(/not a Foureyes setup code/)
     expect(() => decodeSetup(encodeSetup({ url: 'https://x', token: 't', secret: toBase64Url(newSecret()) }).slice(0, 40))).toThrow(/cut short/)
   })
 })

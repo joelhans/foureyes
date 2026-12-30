@@ -93,7 +93,7 @@ export interface LetterPoint {
   brief?: BriefField
 }
 
-/** The most points a Stet read hands the writer at once. */
+/** The most points a Foureyes read hands the writer at once. */
 export const MAX_POINTS = 4
-/** The most questions about the brief a Stet read asks, ahead of its points. */
+/** The most questions about the brief a Foureyes read asks, ahead of its points. */
 export const MAX_BRIEF_ASKS = 2

@@ -114,7 +114,7 @@ describe('checkLogin', () => {
     const signedIn = runner('2.1.320 (Claude Code)', { stdout: JSON.stringify({ loggedIn: true, authMethod: 'claude.ai', loginExpiresAt: '2026-12-20T10:00:00.000Z' }) })
     expect(await checkLogin(signedIn, 'claude')).toEqual({ version: '2.1.320 (Claude Code)', signedIn: true, expiresAt: '2026-12-20T10:00:00.000Z' })
     expect(await checkLogin(runner('codex-cli 0.80.0', { code: 1, stderr: 'Not logged in' }), 'codex')).toMatchObject({ signedIn: false })
-    // A version from before the status command can still read; Stet just cannot tell.
+    // A version from before the status command can still read; Foureyes just cannot tell.
     expect(await checkLogin(runner('1.0.0', { code: 1, stderr: "error: unknown command 'auth'" }), 'claude')).toMatchObject({ signedIn: null })
   })
 })
@@ -134,7 +134,7 @@ describe('loginWarning', () => {
   })
   it('says a signed-out CLI cannot read, and stays quiet when it cannot tell', () => {
     expect(loginWarning('codex', { version: '0.80.0', signedIn: false, expiresAt: null }, now)).toBe(
-      "You're signed out of Codex, so Stet can't read. Run `codex login` in a terminal to sign back in.",
+      "You're signed out of Codex, so Foureyes can't read. Run `codex login` in a terminal to sign back in.",
     )
     expect(loginWarning('codex', { version: '0.80.0', signedIn: true, expiresAt: null }, now)).toBeNull()
     expect(loginWarning('claude', { version: '1.0.0', signedIn: null, expiresAt: null }, now)).toBeNull()

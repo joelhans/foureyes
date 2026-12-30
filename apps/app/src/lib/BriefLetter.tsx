@@ -56,7 +56,7 @@ const sentence = 'grid gap-1 text-[14px] leading-[1.5]'
 /**
  * The brief as a short letter the writer finishes in their own words: why
  * the piece exists, who it is for, what they walk away with, and how it
- * flows, one beat per line. Nothing waits on it: Stet takes what is left
+ * flows, one beat per line. Nothing waits on it: Foureyes takes what is left
  * open from the draft and asks, as a Shape point, only where the draft
  * leaves it unclear; an answer that settles one lands here word for word.
  * The blanks grow as the writer types. Nothing here is ever filled in by
@@ -117,7 +117,7 @@ export function BriefLetter({ brief, onBriefChange, onDone }: BriefLetterProps) 
     <div className="px-4 pt-3.5 pb-4">
       <h2 className="reader-question">What is this piece for?</h2>
       <p className="mt-1 mb-4 text-[12px] leading-[1.5] text-muted">
-        Optional. Stet takes what you leave blank from the draft, and asks when the draft leaves it unclear. It never writes here.
+        Optional. Foureyes takes what you leave blank from the draft, and asks when the draft leaves it unclear. It never writes here.
       </p>
 
       <div className="grid gap-2.5">

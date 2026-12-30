@@ -3,7 +3,7 @@
  * turned it on for, every model call with its exact request and raw output,
  * the draft as each call read it, every edit to the draft with its time and
  * kind (typing, paste, undo…), what the writer copied, and what the writer
- * and Stet did, in order, one JSON object per line under `recordings/` in
+ * and Foureyes did, in order, one JSON object per line under `recordings/` in
  * the app's data folder. File ▸ Export Session… copies it out with the
  * session as it stands on the last line. Synced files mirror new lines to Sync.
  *
@@ -23,7 +23,7 @@ import { platform, type FileSystem } from '../platform/index.js'
  * 2: adds `edits` (every change to the draft) and `copy` lines, a `draft` line
  *    with neither text nor splice (the edits already brought the draft there),
  *    and the hash chain (`h`).
- * 3: an edit may be `sync`: Stet Sync bringing in what another computer did.
+ * 3: an edit may be `sync`: Foureyes Sync bringing in what another computer did.
  */
 export const RECORDING_FORMAT = 3
 
@@ -33,7 +33,7 @@ export type Change = [number, number, string]
 /** An edit as it lands in an `edits` line: ms after the line's `t`, the transaction's `userEvent` (`disk` for a reload from disk, `other` for none), and its changes. */
 export type EditEntry = [number, string, Change[]]
 
-/** Where the writer copied from: the working draft, an earlier draft beside it, or anything else in Stet (a note, a reply, a box). */
+/** Where the writer copied from: the working draft, an earlier draft beside it, or anything else in Foureyes (a note, a reply, a box). */
 export type CopySource = 'draft' | 'earlier' | 'stet'
 
 /** Typing comes in bursts; one `edits` line holds a burst of up to this long, or this many edits, so a long essay stays a few megabytes. */
@@ -164,7 +164,7 @@ export interface Recorder {
   draft(text?: string): string | undefined
   /** Every change to the working draft, keystroke by keystroke; `from` for one that brings in the file as it is on disk (`disk`) or as another computer left it (`sync`). */
   edit(tr: Transaction, from?: 'disk' | 'sync'): void
-  /** The writer copied (or cut) `text` in Stet, from `from`. */
+  /** The writer copied (or cut) `text` in Foureyes, from `from`. */
   copy(from: CopySource, text: string): void
   writer(action: string, details?: Record<string, unknown>): void
   stet(action: string, details?: Record<string, unknown>): void

@@ -40,7 +40,7 @@ export const MAX_ADDED = 3
 /** The most points a comparison gives: everything not met, lost, or new, but still one pass. */
 export const MAX_COMPARE_POINTS = MAX_POINTS + 2
 
-/** The feedback a new draft answers: one of Stet's letters on the old draft, or what a person said. */
+/** The feedback a new draft answers: one of Foureyes's letters on the old draft, or what a person said. */
 export type Yardstick =
   | { kind: 'stet'; score: number; summary: string; works: string[]; points: { text: string; status: 'open' | 'done' }[] }
   | { kind: 'person'; name: string; said: string }
@@ -149,7 +149,7 @@ export async function compareDrafts(
     signal: opts.signal,
   })) as Record<string, unknown> | null
   const score = raw?.score
-  if (!raw || typeof score !== 'number' || score < 1 || score > 5 || typeof raw.summary !== 'string') throw new Error('Stet could not compare the drafts')
+  if (!raw || typeof score !== 'number' || score < 1 || score > 5 || typeof raw.summary !== 'string') throw new Error('Foureyes could not compare the drafts')
   const corpus = [opts.before, opts.after, ...opts.answers.map((y) => (y.kind === 'person' ? y.said : ''))].join('\n')
   const clean = (text: unknown) => (typeof text === 'string' && text.trim() && !offersWording(corpus, text) ? text.trim() : null)
   const found = (doc: string, quotes: unknown) =>

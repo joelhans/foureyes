@@ -47,7 +47,7 @@ export interface SplitFeedback {
 
 /**
  * Split a person's pasted feedback into points for a Shape pass, in their
- * order, each with the passages of the draft it bears on. Stet sorts the
+ * order, each with the passages of the draft it bears on. Foureyes sorts the
  * feedback and does not judge it or add its own. A passage the writer never
  * wrote is dropped and its point kept; a point that hands the writer
  * wording nobody wrote (not the draft, not the reviewer) is dropped. When
@@ -69,7 +69,7 @@ export async function splitFeedback(
     schema: feedbackSchema,
     signal: opts.signal,
   })) as { points?: unknown; rewrite?: unknown; why?: unknown } | null
-  if (!Array.isArray(raw?.points)) throw new Error('Stet could not split the feedback')
+  if (!Array.isArray(raw?.points)) throw new Error('Foureyes could not split the feedback')
   const corpus = [opts.doc, opts.feedback].join('\n')
   const why = raw.rewrite === true && typeof raw.why === 'string' ? raw.why.trim() : ''
   const points = raw.points

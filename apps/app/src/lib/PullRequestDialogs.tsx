@@ -338,7 +338,7 @@ export function OpenPrDialog({
                 {removing?.identity === entry.identity && (
                   <div className="mt-1 grid gap-2 rounded-xl bg-wash px-3 py-2.5" role="alert">
                     <p className="m-0 leading-normal">
-                      Remove {fileNameOf(entry.pr.path)} from sync? Its copy on your server is deleted. Each computer keeps the file and everything Stet said about it, and stops syncing it.
+                      Remove {fileNameOf(entry.pr.path)} from sync? Its copy on your server is deleted. Each computer keeps the file and everything Foureyes said about it, and stops syncing it.
                     </p>
                     <span className="flex gap-1.5">
                       <button className="text-warn" disabled={removing.busy} onClick={() => void removeSynced(entry)}>
@@ -357,7 +357,7 @@ export function OpenPrDialog({
         </div>
       )}
       <Muted>
-        Paste a link to a repository, branch, Markdown file or pull request. Stet uses your <code className={code}>gh</code> login and saves edits locally until you commit.
+        Paste a link to a repository, branch, Markdown file or pull request. Foureyes uses your <code className={code}>gh</code> login and saves edits locally until you commit.
       </Muted>
       {installed === false ? (
         <p className="mb-3.5 leading-normal text-caution">

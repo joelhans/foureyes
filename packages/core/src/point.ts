@@ -4,7 +4,7 @@ import { atDepth, type LetterPoint } from './depth.js'
 import { hashId, isClosed, type Note, type Range, type ReaderName } from './note.js'
 
 /**
- * A Shape point: one thing that would raise the piece, from a Stet read or
+ * A Shape point: one thing that would raise the piece, from a Foureyes read or
  * a person's feedback, worked one at a time beside the draft. Unlike a note
  * it can bear on several places, and it is never drawn as a pin.
  */

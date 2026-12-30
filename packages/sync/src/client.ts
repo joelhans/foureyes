@@ -2,7 +2,7 @@
  * Keeps one file's document in step with the server: changes made here are
  * sealed and pushed a moment after they settle, and a long poll brings in
  * what other machines pushed. The local copy, kept through `SyncStore`, is
- * what Stet works from, so writing goes on while the server is out of reach.
+ * what Foureyes works from, so writing goes on while the server is out of reach.
  */
 import { docId, seal, unseal, fromBase64, toBase64, type SyncKeys } from './crypto.js'
 import { SyncDoc, type Entities } from './doc.js'
@@ -133,7 +133,7 @@ export class SyncedFile {
     private doc: SyncDoc,
     mirror: SyncDoc,
     cursor: number,
-    /** This machine had synced the file before: its copy, not what Stet kept apart from it, is the file's state. */
+    /** This machine had synced the file before: its copy, not what Foureyes kept apart from it, is the file's state. */
     readonly resumed: boolean,
   ) {
     this.mirror = mirror

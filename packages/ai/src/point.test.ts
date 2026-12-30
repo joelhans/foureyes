@@ -58,7 +58,7 @@ describe('pointTurn', () => {
     expect(calls).toHaveLength(1)
   })
 
-  it('lets Stet quote what the writer just cut', async () => {
+  it('lets Foureyes quote what the writer just cut', async () => {
     const cut = 'Guests are where the fraud lives.\n\nMost of them were placed in one week.\n'
     const said = answer({ reply: 'You cut "We refunded 412 orders last year, mostly from members." and the section reads straight through now.' })
     const check = (earlier?: string[]) => pointTurn(said, { point: POINT, why: 'check', transcript: [], doc: cut, brief: null, earlier })
@@ -71,7 +71,7 @@ describe('pointTurn', () => {
     const client: ModelClient = {
       generateJson: async (req) => (calls.push(req), { reply: 'A reader may still trip on the opening, but it is your call.', done: false, offer: 'mostly from members', lookup: '', choices: [] }),
     }
-    // No suggestion rides on it, and it is not marked as Stet's doing.
+    // No suggestion rides on it, and it is not marked as Foureyes's doing.
     expect(await turn(client, 'overrule')).toEqual({ role: 'reader', text: 'A reader may still trip on the opening, but it is your call.' })
     expect(calls[0]!.input[0]!.content).toContain('1. "Guests are where the fraud lives." (in hand)\n2. "mostly from members"')
     expect(calls[0]!.input[0]!.content).toContain('## The point being worked\nMake the opening agree with the number.')
@@ -118,7 +118,7 @@ describe('rescore', () => {
 })
 
 describe("pointTurn on a person's point", () => {
-  it('tells Stet whose point it is and lets it quote them', async () => {
+  it('tells Foureyes whose point it is and lets it quote them', async () => {
     const calls: GenerateJsonRequest[] = []
     const said = 'Please walk through one anonymized order from flag to refund.'
     const client: ModelClient = {

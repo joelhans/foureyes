@@ -117,7 +117,7 @@ export const CLOSE_LANDS_MS = 700
 /**
  * A note inside a bubble beside its line: no jump (it is already there), Done or Reopen. Done is a button with a
  * check, mint once the writer has changed the words the note is about, since that is when closing it is earned.
- * When the note closes while its card is open (Done, or Stet marking it done in the thread), the check pops in
+ * When the note closes while its card is open (Done, or Foureyes marking it done in the thread), the check pops in
  * and the card washes mint for a moment, so finishing a note feels like something happened.
  */
 export function NoteSection({ note, ctx, first }: { note: Note; ctx: NoteContext; first: boolean }) {

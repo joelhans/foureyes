@@ -21,7 +21,7 @@ export interface ThreadProps {
   onClearAbout?: () => void
   /** Fill the room it is given: the messages scroll in it, and the box stays at its foot, scrolled to the latest. */
   fill?: boolean
-  /** Something Stet offers after the messages, such as a comparison read: list items, shown as the thread's last word. */
+  /** Something Foureyes offers after the messages, such as a comparison read: list items, shown as the thread's last word. */
   footer?: ReactNode
 }
 
@@ -32,7 +32,7 @@ const bubble: Record<DiscussionMessage['role'], string> = {
 }
 
 /** The reader signs its messages with the four dots; the writer's need no label. */
-const Signature = () => <Dots label="Stet" className="mb-1.5 pt-0.5" />
+const Signature = () => <Dots label="Foureyes" className="mb-1.5 pt-0.5" />
 
 /**
  * Scroll the nearest scrolling box (the bubble's, or the popover's) just far
@@ -51,7 +51,7 @@ function revealInScroller(el: HTMLElement) {
 }
 
 /** A back-and-forth with the reader: about one note, or about the piece. */
-/** One line of Stet's Markdown: `code`, **bold**, and *italic* or _italic_. Display only; the text is unchanged. */
+/** One line of Foureyes's Markdown: `code`, **bold**, and *italic* or _italic_. Display only; the text is unchanged. */
 function inline(text: string, key = ''): ReactNode[] {
   return text.split(/(`[^`\n]+`|\*\*[^*\n]+\*\*|\*[^*\s][^*\n]*\*|\b_[^_\n]+_\b)/).map((part, i) => {
     const k = `${key}${i}`
@@ -71,7 +71,7 @@ const BULLET = /^\s*[-*•]\s+/
 const NUMBERED = /^\s*(\d+)[.)]\s+/
 
 /**
- * What Stet says, with its Markdown drawn: paragraphs, bulleted and
+ * What Foureyes says, with its Markdown drawn: paragraphs, bulleted and
  * numbered lists (a line under an item continues it), headings as bold
  * lines, and the inline marks. The writer's own messages are shown as typed.
  */
@@ -181,7 +181,7 @@ export function ThreadMessage({ m, reader, onJump }: { m: DiscussionMessage; rea
       {m.research && <ResearchFooter research={m.research} />}
       {m.resolved && (
         <span className="mt-1 flex items-center gap-1 text-[11px] leading-[1.35] text-muted">
-          <Check size={11} strokeWidth={3} className="text-done" aria-hidden="true" /> Stet marked as Done
+          <Check size={11} strokeWidth={3} className="text-done" aria-hidden="true" /> Foureyes marked as Done
         </span>
       )}
     </li>
@@ -212,7 +212,7 @@ export function PendingMessage({ researching, label, onStop }: { researching: bo
     <li className={`max-w-[92%] rounded-lg px-2.5 py-2 ${bubble.reader}`}>
       {researching ? (
         <span className="flex items-center gap-2 text-[12px] text-muted">
-          <Dots reading label="Stet, looking it up" className="py-1" /> Looking it up. This can take a few minutes.
+          <Dots reading label="Foureyes, looking it up" className="py-1" /> Looking it up. This can take a few minutes.
           {onStop && (
             <button className="ml-auto border-0 bg-transparent p-0 text-[12px] text-muted underline hover:border-0 hover:text-fg" onClick={onStop}>
               Stop
@@ -221,10 +221,10 @@ export function PendingMessage({ researching, label, onStop }: { researching: bo
         </span>
       ) : label ? (
         <span className="flex items-center gap-2 text-[12px] text-muted">
-          <Dots reading label={`Stet, ${label}`} className="py-1" /> {label}
+          <Dots reading label={`Foureyes, ${label}`} className="py-1" /> {label}
         </span>
       ) : (
-        <Dots reading label="Stet, replying" className="py-1" />
+        <Dots reading label="Foureyes, replying" className="py-1" />
       )}
     </li>
   )
@@ -234,7 +234,7 @@ export function PendingMessage({ researching, label, onStop }: { researching: bo
 const COMPOSER_MAX_PX = 220
 
 /**
- * The box the writer talks to Stet in, like Amp's own: three lines tall,
+ * The box the writer talks to Foureyes in, like Amp's own: three lines tall,
  * growing as they type (upward, where it sits at the foot of a column) until
  * COMPOSER_MAX_PX, then scrolling. Send sits inside it, at
  * its foot. Enter sends; Shift+Enter makes a new line.

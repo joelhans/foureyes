@@ -104,7 +104,7 @@ export function pointContext(doc: string, brief: Brief | null, point: PointSubje
  * One turn of the reader working a point with the writer. The reply joins
  * the point's thread; at most one suggestion rides on it (a passage to jump
  * to, a question to look up, or two answers to a decision), and `resolved`
- * says Stet found the point done. A passage the writer never wrote is not offered,
+ * says Foureyes found the point done. A passage the writer never wrote is not offered,
  * and unasked wording is never shown: on any turn but a reply it is
  * replaced by a plain line, and on a reply it is labeled, as in a
  * discussion.
@@ -154,7 +154,7 @@ export async function pointTurn(
   // Still wording: a line that says so, never a verdict the reader did not give.
   if (own.length && offersWording(corpus, reply)) msg.text = opts.why === 'overrule' ? 'Your call. Marked done.' : done ? 'This works now.' : HELD_BACK
   if (done) {
-    // The writer closed it themselves; the thread does not say Stet did.
+    // The writer closed it themselves; the thread does not say Foureyes did.
     if (opts.why !== 'overrule') msg.resolved = true
     return msg
   }

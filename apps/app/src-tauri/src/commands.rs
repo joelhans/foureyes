@@ -19,7 +19,7 @@ use tauri::{AppHandle, Manager, State};
 /// GitHub access goes through the writer's own `gh` login, as inference goes through theirs.
 const ALLOWED: &[&str] = &["claude", "codex", "gh", "git"];
 
-/// `git` runs only to refresh Stet's own research clones: exactly these
+/// `git` runs only to refresh Foureyes's own research clones: exactly these
 /// argument lists (`packages/ai/src/repos.ts`), and only inside `repos/` in
 /// the app's data folder. Anything else is refused before a process starts.
 const GIT_ALLOWED: &[&[&str]] = &[
@@ -31,13 +31,13 @@ const GIT_ALLOWED: &[&[&str]] = &[
 /// Refuses a `git` run that is not one of GIT_ALLOWED inside the repos folder.
 fn check_git(req: &CommandRequest, data_dir: &std::path::Path) -> Result<(), String> {
     if !GIT_ALLOWED.iter().any(|allowed| allowed.iter().copied().eq(req.args.iter().map(String::as_str))) {
-        return Err("Stet runs git only to refresh its research clones".into());
+        return Err("Foureyes runs git only to refresh its research clones".into());
     }
     let cwd = req.cwd.as_deref().ok_or("git needs a research clone to run in")?;
     let repos = data_dir.join("repos").canonicalize().map_err(|e| format!("repos folder: {e}"))?;
     let cwd = std::path::Path::new(cwd).canonicalize().map_err(|e| format!("{cwd}: {e}"))?;
     if cwd == repos || !cwd.starts_with(&repos) {
-        return Err("Stet runs git only inside its research clones".into());
+        return Err("Foureyes runs git only inside its research clones".into());
     }
     Ok(())
 }
@@ -80,7 +80,7 @@ pub async fn run_command(
     running: State<'_, Running>,
 ) -> Result<CommandResult, String> {
     if !ALLOWED.contains(&req.program.as_str()) {
-        return Err(format!("{} is not a program Stet runs", req.program));
+        return Err(format!("{} is not a program Foureyes runs", req.program));
     }
     if req.program == "git" {
         let data_dir = app.path().app_local_data_dir().map_err(|e| e.to_string())?;
@@ -183,7 +183,7 @@ pub fn cancel_command(run_id: String, running: State<'_, Running>) -> Result<(),
 #[tauri::command]
 pub async fn detect_command(program: String) -> Result<Option<String>, String> {
     if !ALLOWED.contains(&program.as_str()) {
-        return Err(format!("{program} is not a program Stet runs"));
+        return Err(format!("{program} is not a program Foureyes runs"));
     }
     tauri::async_runtime::spawn_blocking(move || {
         let mut cmd = Command::new(&program);

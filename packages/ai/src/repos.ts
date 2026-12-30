@@ -1,5 +1,5 @@
 /**
- * Repos a lookup may read without the writer keeping a clone: Stet keeps its
+ * Repos a lookup may read without the writer keeping a clone: Foureyes keeps its
  * own shallow clone of each under its data folder (`repos/<owner>/<repo>`)
  * and brings it up to date before a lookup. The first clone is `gh repo
  * clone`, through the writer's own `gh` login; updates are `git fetch` and
@@ -19,10 +19,10 @@ export function parseRepo(input: string): string | null {
   return `${m[1]}/${m[2]}`
 }
 
-/** Where Stet keeps its clone of `slug` under the app's data folder. */
+/** Where Foureyes keeps its clone of `slug` under the app's data folder. */
 export const clonePath = (dataDir: string, slug: string) => `${dataDir.replace(/[\\/]+$/, '')}/repos/${slug}`
 
-/** The three git commands Stet runs, word for word as the desktop shell allows them. */
+/** The three git commands Foureyes runs, word for word as the desktop shell allows them. */
 export const GIT_FETCH = ['-c', 'credential.helper=', '-c', 'credential.helper=!gh auth git-credential', 'fetch', '--quiet', '--depth', '1', '--no-tags', 'origin', 'HEAD']
 export const GIT_RESET = ['reset', '--quiet', '--hard', 'FETCH_HEAD']
 export const GIT_HEAD = ['log', '-1', '--format=%H %cI']

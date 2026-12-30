@@ -65,13 +65,13 @@ export const tauriPlatform: Platform = {
   commands,
   files,
   async exportFile(suggestedName, text) {
-    const path = await saveDialog({ defaultPath: suggestedName, filters: [{ name: 'Stet session', extensions: ['jsonl'] }] })
+    const path = await saveDialog({ defaultPath: suggestedName, filters: [{ name: 'Foureyes session', extensions: ['jsonl'] }] })
     if (!path) return false
     await writeTextFile(path, text)
     return true
   },
   async openSession() {
-    const path = await openDialog({ multiple: false, directory: false, filters: [{ name: 'Stet session', extensions: ['jsonl'] }] })
+    const path = await openDialog({ multiple: false, directory: false, filters: [{ name: 'Foureyes session', extensions: ['jsonl'] }] })
     if (!path) return null
     return { name: baseName(path), text: await readTextFile(path) }
   },

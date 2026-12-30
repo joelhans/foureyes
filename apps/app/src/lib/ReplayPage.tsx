@@ -13,15 +13,15 @@ export interface ReplayPageProps {
 
 /** How each origin reads and looks. Typing is plain ink: the draft as written, with everything else marked against it. */
 const ORIGINS: Record<Origin, { label: string; mark: string }> = {
-  typed: { label: 'Typed in Stet', mark: '' },
+  typed: { label: 'Typed in Foureyes', mark: '' },
   start: { label: 'There when recording began', mark: 'text-muted' },
   moved: { label: 'Pasted from the writer’s own text', mark: 'bg-wash' },
   restored: { label: 'Brought back by undo or redo', mark: '' },
   outside: { label: 'Pasted, matching nothing in the session', mark: 'bg-caution/20' },
   model: { label: 'Pasted, matching a model’s output', mark: 'bg-warn/25' },
-  disk: { label: 'Changed outside Stet', mark: 'underline decoration-dotted decoration-line-strong' },
+  disk: { label: 'Changed outside Foureyes', mark: 'underline decoration-dotted decoration-line-strong' },
   unlogged: { label: 'Changed with no edit in the log, or synced from a computer not recording', mark: 'underline decoration-dotted decoration-line-strong' },
-  other: { label: 'Changed by Stet', mark: 'underline decoration-dotted decoration-line-strong' },
+  other: { label: 'Changed by Foureyes', mark: 'underline decoration-dotted decoration-line-strong' },
 }
 const ORDER: Origin[] = ['typed', 'restored', 'start', 'moved', 'outside', 'model', 'disk', 'unlogged', 'other']
 
@@ -253,7 +253,7 @@ function Summary({ r }: { r: Replay }) {
       {r.final && r.keystrokes && (
         <p className="m-0 text-[14px]">
           Of the {all.toLocaleString()} characters in Draft {r.final.draft} as the recording ends,{' '}
-          <strong>{pct(sums.typed ?? 0, all)} were typed in Stet</strong>
+          <strong>{pct(sums.typed ?? 0, all)} were typed in Foureyes</strong>
           {sums.model ? (
             <>
               {' '}and <strong className="text-warn">{pct(sums.model, all)} were pasted text matching a model’s output</strong>
@@ -298,7 +298,7 @@ function Summary({ r }: { r: Replay }) {
             </button>
           </>
         ) : (
-          'This log has no hashes: it was written before Stet began chaining them.'
+          'This log has no hashes: it was written before Foureyes began chaining them.'
         )}
         {r.bad.length > 0 && <span className="text-warn"> {r.bad.length} lines could not be read or did not fit the draft.</span>}
       </p>
@@ -306,20 +306,20 @@ function Summary({ r }: { r: Replay }) {
         <summary className="cursor-pointer">What this can and can’t show</summary>
         <div className="mt-1.5 grid max-w-[78ch] gap-1.5">
           <p className="m-0">
-            Stet wrote this log on the writer’s own computer. Someone who changes the app or the file can fake it, so it is evidence of how the draft was written,
+            Foureyes wrote this log on the writer’s own computer. Someone who changes the app or the file can fake it, so it is evidence of how the draft was written,
             not proof.
           </p>
           <p className="m-0">
-            It covers only what happened in Stet. Text written in another app and pasted in shows as a paste; words read somewhere else and typed out by hand look
+            It covers only what happened in Foureyes. Text written in another app and pasted in shows as a paste; words read somewhere else and typed out by hand look
             like typing.
           </p>
           <p className="m-0">
-            On a file kept in Stet Sync, text that came from another computer keeps the marks it has in that computer’s log, if that computer was recording too;
+            On a file kept in Foureyes Sync, text that came from another computer keeps the marks it has in that computer’s log, if that computer was recording too;
             otherwise it shows as changed with no edit in the log.
           </p>
           <p className="m-0">
-            Stet never puts a model’s words into the draft. A paste is checked against everything the models returned in this session, the draft’s own text, and
-            what the writer copied in Stet; a match means the writer pasted those words, and no match means they came from outside the session.
+            Foureyes never puts a model’s words into the draft. A paste is checked against everything the models returned in this session, the draft’s own text, and
+            what the writer copied in Foureyes; a match means the writer pasted those words, and no match means they came from outside the session.
           </p>
         </div>
       </details>
@@ -395,7 +395,7 @@ function Pastes({ r, current, onPick }: { r: Replay; current: number; onPick: (s
 }
 
 function pasteDetail(p: Paste): string {
-  const copied = p.copied === 'draft' ? 'Copied from the draft. ' : p.copied === 'earlier' ? 'Copied from an earlier draft. ' : p.copied === 'stet' ? 'Copied from elsewhere in Stet. ' : ''
+  const copied = p.copied === 'draft' ? 'Copied from the draft. ' : p.copied === 'earlier' ? 'Copied from an earlier draft. ' : p.copied === 'stet' ? 'Copied from elsewhere in Foureyes. ' : ''
   if (p.kind === 'moved')
     return copied + (p.within === 'deleted' ? 'Text the writer deleted earlier.' : p.within === 'earlier' ? 'Found in an earlier draft.' : p.copied === 'draft' ? '' : 'Found in the draft.')
   if (p.kind === 'model' && p.model) {
