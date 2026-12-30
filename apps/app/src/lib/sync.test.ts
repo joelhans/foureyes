@@ -1,8 +1,8 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
-import { initSync, SyncDoc } from '@stet/sync'
+import { deriveKeys, fromBase64Url, initSync, SyncDoc, SyncedLog, SyncServer } from '@stet/sync'
 import type { Note, Point } from '@stet/core'
 import type { DiscussionMessage } from '@stet/ai'
-import { flatten, listSynced, mergeRecordings, openSync, peekSynced, stampMessages, unflatten, type OpenedSync, type SyncedState } from './sync.js'
+import { flatten, identityOf, listSynced, mergeRecordings, openSync, peekSynced, reviveSynced, stampMessages, unflatten, type OpenedSync, type SyncedState } from './sync.js'
 import { newSecret, toBase64Url } from '@stet/sync'
 import type { Session } from './sessionStore.js'
 import type { PrFile } from './github.js'
@@ -116,6 +116,7 @@ describe('openSync', () => {
   const server = async (url: string | URL | Request, init?: RequestInit) => {
     const u = new URL(String(url))
     const doc = u.pathname.split('/')[3]!
+    if (u.pathname.endsWith('/revive')) return Response.json({ ok: true })
     if (init?.method === 'POST') {
       chunks.push({ doc, seq: chunks.length + 1, data: JSON.parse(String(init.body)).data })
       for (const w of wake.splice(0)) w()
@@ -153,6 +154,62 @@ describe('openSync', () => {
     opened.pop()
     return o
   }
+
+  it('repairs missing recording entries in order, even if a successful upload lost its response', async () => {
+    const file = { ...pr, path: 'posts/recording.md' }
+    const log = await SyncedLog.for(new SyncServer(setup.url, setup.token), await deriveKeys(fromBase64Url(setup.secret)), identityOf(file))
+    let loseResponse = false
+    vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
+      const response = await server(url, init)
+      if (loseResponse && init?.method === 'POST' && url.endsWith(log.id)) {
+        loseResponse = false
+        throw new Error('Disconnected after upload')
+      }
+      return response
+    })
+    on = 'a'
+    const local = { session: null, brief: null, pr: file, record: true }
+    const a = (await openSync(setup, local, '', hooks))!
+    opened.push(a)
+    const line = (type: string, h: string) => JSON.stringify({ type, at: '2026-12-30T17:00:00Z', h }) + '\n'
+    const header = line('header', '1'), edits = line('edits', '3'), copy = line('copy', '4')
+    // The app stopped mid-write once, so the next line landed on the end of half a line.
+    const torn = '{"type":"dra' + line('draft', '2')
+    a.record(torn + copy)
+    await a.recording(null)
+    loseResponse = true
+    const history = header + torn + edits + copy
+    const next = line('header', '5')
+    a.record(next, history)
+    await a.recording(null)
+    await a.close()
+    opened.pop()
+    expect(loseResponse).toBe(false)
+    const b = await open('b', local, '')
+    expect(await b.recording(null)).toBe(header + edits + copy + next)
+    const sent = (await log.read()).map((c) => JSON.parse(c).lines).join('')
+    expect(sent.length).toBe((history + next).length)
+  })
+
+  it('does not restore old local recordings on Sync again, including on a second computer', async () => {
+    vi.stubGlobal('fetch', server)
+    const file = { ...pr, path: 'posts/revived.md' }
+    await reviveSynced(setup, identityOf(file))
+    const local = { session: null, brief: null, pr: file, record: true }
+    const old = '{"type":"header","h":"removed"}\n'
+    let expected = ''
+    for (const m of ['a', 'b'] as const) {
+      on = m
+      const current = (await openSync(setup, local, '', hooks))!
+      opened.push(current)
+      const fresh = JSON.stringify({ type: 'header', h: m }) + '\n'
+      current.record(fresh, old)
+      expected += fresh
+      await current.close()
+      opened.pop()
+    }
+    expect(await (await open('c', local, '')).recording(null)).toBe(expected)
+  })
 
   it('keeps one live copy when the app opens a file twice at once, so its own edits never come back as another machine’s', async () => {
     vi.stubGlobal('fetch', vi.fn(server))

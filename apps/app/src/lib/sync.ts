@@ -266,8 +266,12 @@ export async function reviveSynced(setup: SyncSetup, identity: string): Promise<
   const c = connect(setup)
   if (!c) return
   const keys = await c.keys
+  // Mark the new log before reopening the document. No computer should
+  // backfill what the writer deliberately removed, even one that was offline.
+  const log = await SyncedLog.for(c.server, keys, identity)
+  await c.server.revive(log.id)
+  await log.append(JSON.stringify({ fresh: true, m: '', lines: '' }))
   await c.server.revive(await docId(keys, identity))
-  await c.server.revive(await docId(keys, `${identity}#recording`))
 }
 
 /** What a synced file holds now: its text and the PR record, so a machine that never had it can make its working copy. */
@@ -292,10 +296,10 @@ export interface OpenedSync {
   text: string
   /** Records the state and text as they are here; changes since the last write or adoption are what syncs. */
   write(state: SyncedState, text: string | null): void
-  /** A line the session recording just wrote here. */
-  record(line: string): void
+  /** A new line, plus the existing local recording when a sitting starts. */
+  record(line: string, history?: string): void
   /** Every machine's recording of the file, in one: each sitting whole, sittings in the order they began. */
-  recording(): Promise<string | null>
+  recording(local: string | null): Promise<string | null>
   status(): SyncStatus
   close(): Promise<void>
 }
@@ -391,12 +395,26 @@ async function open(setup: SyncSetup | null | undefined, local: SyncedState & { 
   const machine = await machineId()
   const log = await SyncedLog.for(c.server, keys, identity)
   let pending = ''
+  let history: string | undefined
   let flushing: Promise<void> = Promise.resolve()
   const flushLog = () => {
-    const text = pending
-    pending = ''
-    flushing = flushing.then(() => log.append(text ? JSON.stringify({ m: machine, lines: text }) : '')).catch(() => {
-      pending = text + pending
+    flushing = flushing.then(async () => {
+      if (!pending) return
+      const text = pending
+      const previous = history
+      pending = ''
+      history = undefined
+      try {
+        if (previous === undefined) await appendLines(log, machine, text)
+        else await reconcile(log, machine, previous, text)
+      } catch {
+        // A server can accept a chunk and lose the response. Compare before
+        // retrying, keeping newer lines behind those still in flight.
+        if (history === undefined) {
+          history = previous ?? ''
+          pending = text + pending
+        }
+      }
     })
     return flushing
   }
@@ -410,14 +428,19 @@ async function open(setup: SyncSetup | null | undefined, local: SyncedState & { 
       file!.write(shown, after, nextText)
       shown = after
     },
-    record(line) {
+    record(line, previous) {
+      if (previous !== undefined) {
+        history = previous
+        pending = ''
+      }
       pending += line
+      if (previous !== undefined) void flushLog()
     },
-    async recording() {
+    async recording(local) {
       await flushLog()
       // A failed append requeues the lines. Don't present an older server copy as current.
       if (pending) return null
-      return mergeRecordings(await log.read())
+      return mergeRecordings(await log.read(), local ? { machine, text: local } : undefined)
     },
     status: () => file!.state,
     async close() {
@@ -432,17 +455,73 @@ async function open(setup: SyncSetup | null | undefined, local: SyncedState & { 
   return self
 }
 
-/** Joins what each machine recorded: a machine's lines stay in its order and each sitting (from one header to the next) stays whole; sittings go in the order they began. */
-export function mergeRecordings(chunks: string[]): string | null {
+// Bound the sealed request size even for long sessions. Keep JSONL lines whole.
+async function appendLines(log: SyncedLog, m: string, text: string, before?: string) {
+  let lines = ''
+  for (const line of text.split('\n')) {
+    if (!line) continue
+    if (lines && lines.length + line.length > 1024 * 1024) {
+      await log.append(JSON.stringify({ m, lines, before }))
+      lines = ''
+    }
+    lines += line + '\n'
+  }
+  if (lines) await log.append(JSON.stringify({ m, lines, before }))
+}
+
+/** Fill each gap immediately before its next known line, never rewriting another computer's entries. */
+async function reconcile(log: SyncedLog, machine: string, history: string, text: string) {
+  const { byMachine, fresh } = unpack(await log.read())
+  const remote = byMachine.get(machine) ?? []
+  const known = new Set(remote)
+  const lines = history.split('\n').filter(Boolean)
+  // After Sync again, only repair from this computer's first post-removal
+  // entry. Until then, send just what was written in this new sitting.
+  const start = fresh ? lines.findIndex((line) => known.has(line)) : 0
+  let missing = ''
+  for (const line of [...(start < 0 ? [] : lines.slice(start)), ...text.split('\n')]) {
+    if (!line) continue
+    if (!known.has(line)) missing += line + '\n'
+    else if (missing) {
+      // The end of the line, not parsed: a line cut short when the app stopped mid-write is not JSON.
+      await appendLines(log, machine, missing, /"h":"\w+"}$/.exec(line)?.[0] ?? line)
+      missing = ''
+    }
+  }
+  if (missing) await appendLines(log, machine, missing)
+}
+
+function unpack(chunks: string[]) {
   const byMachine = new Map<string, string[]>()
+  let fresh = false
   for (const c of chunks) {
     try {
-      const { m, lines } = JSON.parse(c) as { m: string; lines: string }
+      const { m, lines, before, fresh: reset } = JSON.parse(c) as { m: string; lines: string; before?: string; fresh?: boolean }
+      if (reset) fresh = true
+      if (!lines) continue
       if (!byMachine.has(m)) byMachine.set(m, [])
-      byMachine.get(m)!.push(...lines.split('\n').filter(Boolean))
+      const mine = byMachine.get(m)!
+      const at = before ? mine.findIndex((line) => line.endsWith(before)) : -1
+      mine.splice(at < 0 ? mine.length : at, 0, ...lines.split('\n').filter(Boolean))
     } catch {
       // A chunk from something other than this format is skipped.
     }
+  }
+  for (const [m, lines] of byMachine) byMachine.set(m, [...new Set(lines)])
+  return { byMachine, fresh }
+}
+
+/** Joins what each machine recorded: a machine's lines stay in its order and each sitting (from one header to the next) stays whole; sittings go in the order they began. */
+export function mergeRecordings(chunks: string[], local?: { machine: string; text: string }): string | null {
+  const { byMachine } = unpack(chunks)
+  // Sync may have started mid-recording. Use the full local log only when it
+  // contains this machine's synced lines in order. This read never uploads history.
+  if (local) {
+    const remote = byMachine.get(local.machine) ?? []
+    const lines = local.text.split('\n').filter(Boolean)
+    let matched = 0
+    for (const line of lines) if (line === remote[matched]) matched++
+    if (matched === remote.length) byMachine.set(local.machine, lines)
   }
   const sittings: { at: string; lines: string[] }[] = []
   for (const lines of byMachine.values()) {

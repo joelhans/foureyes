@@ -162,7 +162,7 @@ export function ReplayPage({ current, openSession, onClose }: ReplayPageProps) {
 
       {source?.localOnly && (
         <p className="m-0 border-b border-line px-5 py-2 text-caution" role="status">
-          Replay couldn’t load the synced history. These percentages cover only this computer’s recording. Reopen Replay when Sync is back online.
+          Replay couldn’t load the synced history. Only this computer’s recording is shown. Reopen Replay when Sync is back online.
         </p>
       )}
       {source === undefined || (!r && !error) ? (
@@ -222,7 +222,7 @@ export function ReplayPage({ current, openSession, onClose }: ReplayPageProps) {
               </span>
             </footer>
           </main>
-          <Pastes r={r} current={i} onPick={(j) => (setPlaying(false), seek(j))} />
+          {r.keystrokes && <Pastes r={r} current={i} onPick={(j) => (setPlaying(false), seek(j))} />}
         </div>
       )}
     </div>
@@ -250,7 +250,7 @@ function Summary({ r }: { r: Replay }) {
   const { chain } = r
   return (
     <section className="grid gap-2 border-b border-line px-5 py-3.5">
-      {r.final && (
+      {r.final && r.keystrokes && (
         <p className="m-0 text-[14px]">
           Of the {all.toLocaleString()} characters in Draft {r.final.draft} as the recording ends,{' '}
           <strong>{pct(sums.typed ?? 0, all)} were typed in Stet</strong>
@@ -264,23 +264,24 @@ function Summary({ r }: { r: Replay }) {
           .
         </p>
       )}
-      <ul className="m-0 flex list-none flex-wrap gap-x-4 gap-y-1 p-0 text-xs">
-        {ORDER.filter((o) => sums[o]).map((o) => (
-          <li key={o} className="flex items-center gap-1.5">
-            <span className={`rounded px-1 font-[var(--font-prose)] ${ORIGINS[o].mark || 'border border-line'}`} aria-hidden="true">
-              Aa
-            </span>
-            {ORIGINS[o].label} · {pct(sums[o]!, all)}
-          </li>
-        ))}
-      </ul>
-      {!r.keystrokes && (
-        <p className="m-0 text-caution">This recording predates the keystroke log. It shows the draft only as each read saw it, so nothing in it can tell typing from pasting.</p>
+      {r.keystrokes ? (
+        <ul className="m-0 flex list-none flex-wrap gap-x-4 gap-y-1 p-0 text-xs">
+          {ORDER.filter((o) => sums[o]).map((o) => (
+            <li key={o} className="flex items-center gap-1.5">
+              <span className={`rounded px-1 font-[var(--font-prose)] ${ORIGINS[o].mark || 'border border-line'}`} aria-hidden="true">
+                Aa
+              </span>
+              {ORIGINS[o].label} · {pct(sums[o]!, all)}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="m-0 text-[14px]">No individual edits are available in this recording. Replay can’t tell which text was typed or pasted.</p>
       )}
       <p className="m-0 text-muted">
         {chain.broken !== null ? (
           <span className="text-warn">
-            Line {chain.broken} does not follow from the line before it: the log was changed after it was written, or cut short. Only what comes before it holds together.
+            Replay couldn’t verify the recording from line {chain.broken} onward. Earlier entries may be missing or changed.
           </span>
         ) : chain.head ? (
           <>

@@ -152,8 +152,8 @@ export interface RecorderContext {
   /** What a call belongs to: the step, and the Shape pass on screen. */
   where(): { depth: string; pass: string }
   header(): Record<string, unknown>
-  /** Each line as it is written to the open file's recording: a synced file sends it to its other machines. */
-  mirror?(line: string): void
+  /** Capture the current file's destination before queuing the write. A new sitting also reconciles its earlier history. */
+  mirror?(line: string, history?: string): void
 }
 
 export interface Recorder {
@@ -177,13 +177,13 @@ export interface Recorder {
 }
 
 /** Replay and Export need the same history. Flush edits into the sync queue before reading it. */
-export async function readRecording(rec: Recorder, sync: { recording(): Promise<string | null> } | null) {
+export async function readRecording(rec: Recorder, sync: { recording(local: string | null): Promise<string | null> } | null) {
+  const local = await rec.read()
   if (sync) {
-    await rec.flush()
-    const text = await sync.recording().catch(() => null)
+    const text = await sync.recording(local).catch(() => null)
     if (text) return { text, localOnly: false }
   }
-  return { text: await rec.read(), localOnly: !!sync }
+  return { text: local, localOnly: !!sync }
 }
 
 export function createRecorder(files: FileSystem | null, ctx: RecorderContext, clock: () => number = Date.now): Recorder {
@@ -209,13 +209,14 @@ export function createRecorder(files: FileSystem | null, ctx: RecorderContext, c
     queue = queue
       .then(async () => {
         const p = await to
-        const prev = links.get(p) ?? (await chainStart((await files!.exists(p)) ? await files!.read(p) : ''))
+        const history = links.has(p) ? undefined : (await files!.exists(p)) ? await files!.read(p) : ''
+        const prev = links.get(p) ?? (await chainStart(history!))
         const body = JSON.stringify({ ...line, at })
         const h = await linkHash(prev, body)
         const text = `${body.slice(0, -1)},"h":"${h}"}\n`
         await files!.append(p, text)
         links.set(p, h)
-        mirror?.(text)
+        mirror?.(text, history)
       })
       .catch((e) => console.error('recording', e))
   }
@@ -247,8 +248,8 @@ export function createRecorder(files: FileSystem | null, ctx: RecorderContext, c
     },
     open(file, on) {
       flushEdits()
-      // Read each chain's end again: a recording may have been moved onto this path since.
-      links.clear()
+      // Earlier queued writes must finish before the new sitting reads its history.
+      queue = queue.then(() => links.clear())
       path = file && on && files ? locate(file) : null
       last = null
       run = clock().toString(36)
@@ -307,8 +308,9 @@ export function createRecorder(files: FileSystem | null, ctx: RecorderContext, c
     },
     async read() {
       if (!path) return null
+      const current = path
       await rec.flush()
-      const p = await path
+      const p = await current
       return (await files!.exists(p)) ? files!.read(p) : null
     },
   }

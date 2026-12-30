@@ -771,8 +771,11 @@ A writing tool where AI critiques and questions but never writes.
   (`writeWorkingCopy`), so it never reads unsaved and leaving it never
   asks; only Commit is manual. A file that does not sync keeps Save, since
   the disk is its only copy. A recording's lines
-  also go to the file's log, and Export Session… joins every machine's
-  sittings (`mergeRecordings`). Each synced file is listed in one more
+  also go to the file's log, and Replay and Export Session… join every
+  machine's sittings (`readRecording`, `mergeRecordings`). Each time a
+  recorded file opens, or Sync is turned on, the machine sends whatever of
+  its own local recording the log is missing (`reconcile`), placed before
+  the next line the log has, so nothing goes twice. Each synced file is listed in one more
   sealed document, the index (`stet:files`, `indexFile`, `listSynced`), so
   Open from GitHub offers "Synced files" (the open one marked "Open now"): picking one on a machine
   that never had it makes the working copy from what sync holds
@@ -783,7 +786,9 @@ A writing tool where AI critiques and questions but never writes.
   it (`RemovedFromSync`), so every machine stops syncing it, forgets its
   synced copy, and keeps the working copy and session as an ordinary PR
   file with Save back; the footer reads "Not synced · Sync again", which
-  revives it (`reviveSynced`) and syncs it as a first machine would.
+  revives it (`reviveSynced`) and syncs it as a first machine would. The
+  revived recording log starts with a `fresh` mark, so no machine sends
+  back what was recorded before the removal.
   The footer shows Synced, Syncing or Not
   synced (with why) beside the branch. Settings ▸ Sync turns it on for the
   first machine (server address and `STET_SYNC_TOKEN`, checked, then a new

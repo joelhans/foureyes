@@ -42,6 +42,11 @@ server that asks which route to use and sets it up.
   is removed from sync (Open from GitHub ▸ Synced files).
 - Removing a file deletes it from the server for good. Each machine
   keeps its working copy, session and local recording, but the sittings
-  only the server held are gone.
+  only the server held are gone. Sync again records afresh: no machine
+  sends back what it recorded before the removal, so on another computer
+  Replay says it can't verify the earlier entries.
+- Each machine can only send the recording it holds. What was written on a
+  computer reaches the others' Replay once that computer opens the file
+  with Sync on.
 - Commits still go through each machine's own `gh` login. The PR record
   syncs, so a commit made on one machine is the base the others count from.

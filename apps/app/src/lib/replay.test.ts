@@ -96,6 +96,21 @@ describe('replay', () => {
     expect(totals(r.final!.spans)).toEqual({ typed: text.length })
     expect(r.sittings).toHaveLength(2)
 
+    // Only the first computer's latest sitting reached Sync, without the edits before it.
+    const tail = chunks.filter((c) => JSON.parse(c).m === 'second')
+    const reopened = chunks.length
+    first.open('/first/why.md', true)
+    first.draft(text)
+    await first.flush()
+    tail.push(...chunks.slice(reopened))
+    const recovered = await readRecording(first, {
+      recording: async (local) => mergeRecordings(tail, { machine: 'first', text: local! }),
+    })
+    const joined = await replay(recovered.text!)
+    expect(joined.chain.broken).toBeNull()
+    expect(joined.sittings).toHaveLength(3)
+    expect(totals(joined.final!.spans)).toEqual({ typed: text.length })
+
     const offline = await readRecording(second, { recording: async () => { throw new Error('offline') } })
     expect(offline.localOnly).toBe(true)
     expect(totals((await replay(offline.text!)).final!.spans)).toEqual({ start: text.length })

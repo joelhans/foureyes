@@ -286,7 +286,7 @@ export function App() {
     doc: () => ({ text: view.current?.state.doc.toString() ?? '', draft: latest.current.drafting.draft }),
     where: () => ({ depth: latest.current.depth, pass: latest.current.activePass }),
     header: () => ({ app: import.meta.env.STET_VERSION, provider: latest.current.settings?.provider, model: latest.current.settings?.model || 'default' }),
-    mirror: (line) => sync.current?.record(line),
+    get mirror() { return sync.current?.record },
   })
   const rec = recorder.current
   // What the writer copies or cuts in Stet goes into the recording too, so a replay can say where a paste came from.
@@ -392,10 +392,11 @@ export function App() {
 
   /** Write what is pending and stop syncing the open file. */
   function closeSync(): Promise<void> {
+    const recorded = rec.flush()
     const s = sync.current
     syncKey.current = null
     syncRun.current++
-    if (!s) return Promise.resolve()
+    if (!s) return recorded
     sync.current = null
     pendingRemote.current = null
     if (syncTimer.current) clearTimeout(syncTimer.current)
@@ -405,7 +406,7 @@ export function App() {
     if (kept) s.write(syncedNow(), text)
     setSyncStatus(null)
     setDirty(false)
-    return Promise.all([kept && text !== null ? writeWorkingCopy(text) : null, s.close().catch((e) => console.error('sync close', e))]).then(() => {})
+    return Promise.all([kept && text !== null ? writeWorkingCopy(text) : null, recorded.then(() => s.close()).catch((e) => console.error('sync close', e))]).then(() => {})
   }
 
   /**
@@ -437,6 +438,11 @@ export function App() {
     const text = await startSync(key, pr, v.state.doc.toString())
     if (text !== null) {
       const [session, brief, record, kept] = await Promise.all([loadSession(key, briefKey(latest.current.brief)), loadBrief(key), isRecording(key), loadPrFile(key)])
+      // Enabling Sync on an already recorded file needs a new sitting too.
+      if (record && rec.on && syncKey.current === key) {
+        rec.open(key, true)
+        rec.draft()
+      }
       await adoptRemote(key, { session, brief, pr: kept, record }, text)
     }
   }
@@ -2166,6 +2172,7 @@ export function App() {
   async function show(name: string, handle: unknown, text: string) {
     await flushSession()
     void closeSync()
+    rec.open(null, false)
     sessionLoaded.current = false
     setFileName(name)
     fileHandle.current = handle
