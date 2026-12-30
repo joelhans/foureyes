@@ -415,6 +415,8 @@ async function open(setup: SyncSetup | null | undefined, local: SyncedState & { 
     },
     async recording() {
       await flushLog()
+      // A failed append requeues the lines. Don't present an older server copy as current.
+      if (pending) return null
       return mergeRecordings(await log.read())
     },
     status: () => file!.state,

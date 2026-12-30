@@ -5,7 +5,7 @@
  * kind (typing, paste, undo…), what the writer copied, and what the writer
  * and Stet did, in order, one JSON object per line under `recordings/` in
  * the app's data folder. File ▸ Export Session… copies it out with the
- * session as it stands on the last line. Nothing leaves the computer.
+ * session as it stands on the last line. Synced files mirror new lines to Sync.
  *
  * Each line carries `h`, a SHA-256 over the line and the `h` before it, so a
  * line changed or dropped later breaks the chain from there on. The writer's
@@ -174,6 +174,16 @@ export interface Recorder {
   flush(): Promise<void>
   /** The recording so far, or null when there is none. */
   read(): Promise<string | null>
+}
+
+/** Replay and Export need the same history. Flush edits into the sync queue before reading it. */
+export async function readRecording(rec: Recorder, sync: { recording(): Promise<string | null> } | null) {
+  if (sync) {
+    await rec.flush()
+    const text = await sync.recording().catch(() => null)
+    if (text) return { text, localOnly: false }
+  }
+  return { text: await rec.read(), localOnly: !!sync }
 }
 
 export function createRecorder(files: FileSystem | null, ctx: RecorderContext, clock: () => number = Date.now): Recorder {

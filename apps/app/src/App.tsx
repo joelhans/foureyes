@@ -55,7 +55,7 @@ import {
   recordingClient,
   recordingRunner,
 } from '@stet/ai'
-import { copied, createRecorder, isRecording, moveRecording, setRecording, type Recorder } from './lib/recorder.js'
+import { copied, createRecorder, isRecording, moveRecording, readRecording, setRecording, type Recorder } from './lib/recorder.js'
 import { Editor } from './lib/Editor.js'
 import { LineReader, places, Reader, type Place } from './lib/Reader.js'
 import { BriefLetter } from './lib/BriefLetter.js'
@@ -289,7 +289,6 @@ export function App() {
     mirror: (line) => sync.current?.record(line),
   })
   const rec = recorder.current
-  const replaySource = useMemo(() => (recording ? { name: fileName, read: () => rec.read() } : null), [recording, fileName, rec])
   // What the writer copies or cuts in Stet goes into the recording too, so a replay can say where a paste came from.
   // Capturing, so a cut is read before it takes the text away.
   useEffect(() => {
@@ -344,6 +343,13 @@ export function App() {
   /** Bumped by every start and close, so an open that another one overtook (the same file opened twice at once) steps aside. */
   const syncRun = useRef(0)
   const [syncStatus, setSyncStatus] = useState<SyncStatus | null>(null)
+  const replaySource = useMemo(() => (recording ? {
+    name: fileName,
+    read: async () => {
+      const result = await readRecording(rec, sync.current)
+      return { ...result, localOnly: result.localOnly || (!sync.current && !!syncKey.current) }
+    },
+  } : null), [recording, fileName, rec])
   /** Another machine's changes are being brought into the app's state; nothing is written back until they are in. */
   const adopting = useRef(false)
   /** Changes from another machine that came in before the file had finished opening. */
@@ -2239,9 +2245,7 @@ export function App() {
   async function exportSession() {
     if (!platform.exportFile) return
     rec.draft()
-    await rec.flush()
-    // A synced file's recording holds every machine's sittings; this machine's own file holds only its own.
-    const recorded = (sync.current && (await sync.current.recording().catch(() => null))) || (await rec.read())
+    const { text: recorded } = await readRecording(rec, sync.current)
     if (!recorded) return
     const name = latest.current.fileName
     const session = currentSession()

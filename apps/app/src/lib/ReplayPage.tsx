@@ -5,7 +5,7 @@ import { Muted, primary } from './Dialog.js'
 
 export interface ReplayPageProps {
   /** The open file's name and its recording so far, when it is being recorded. */
-  current: { name: string; read: () => Promise<string | null> } | null
+  current: { name: string; read: () => Promise<{ text: string | null; localOnly: boolean }> } | null
   /** Asks for a session file someone exported. */
   openSession: () => Promise<{ name: string; text: string } | null>
   onClose: () => void
@@ -59,7 +59,7 @@ const pct = (n: number, of: number) => (of ? `${n / of < 0.01 && n ? '<1' : Math
  * what the session holds. It says plainly what that can and cannot show.
  */
 export function ReplayPage({ current, openSession, onClose }: ReplayPageProps) {
-  const [source, setSource] = useState<{ name: string; text: string } | null>(null)
+  const [source, setSource] = useState<{ name: string; text: string; localOnly?: boolean } | null | undefined>(current ? undefined : null)
   const [r, setR] = useState<Replay | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [i, setI] = useState(-1)
@@ -68,7 +68,16 @@ export function ReplayPage({ current, openSession, onClose }: ReplayPageProps) {
 
   useEffect(() => {
     if (!current) return
-    void current.read().then((text) => text && setSource({ name: current.name, text }))
+    let live = true
+    void current.read().then(({ text, localOnly }) => {
+      if (live) setSource((chosen) => chosen ?? (text ? { name: current.name, text, localOnly } : null))
+    }).catch(() => {
+      if (live) {
+        setSource(null)
+        setError('Could not load this recording.')
+      }
+    })
+    return () => { live = false }
   }, [current])
 
   useEffect(() => {
@@ -151,9 +160,14 @@ export function ReplayPage({ current, openSession, onClose }: ReplayPageProps) {
         </button>
       </header>
 
-      {!source || (!r && !error) ? (
+      {source?.localOnly && (
+        <p className="m-0 border-b border-line px-5 py-2 text-caution" role="status">
+          Replay couldn’t load the synced history. These percentages cover only this computer’s recording. Reopen Replay when Sync is back online.
+        </p>
+      )}
+      {source === undefined || (!r && !error) ? (
         <div className="m-auto max-w-[460px] px-6 text-center">
-          {source ? (
+          {source !== null ? (
             <Muted>Reading the recording…</Muted>
           ) : (
             <>

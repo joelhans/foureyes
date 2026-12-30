@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { EditorState, type TransactionSpec } from '@codemirror/state'
 import { recordingClient } from '@stet/ai'
 import type { FileSystem } from '../platform/index.js'
-import { createRecorder, type Recorder } from './recorder.js'
+import { createRecorder, readRecording, type Recorder } from './recorder.js'
 import { mergeRecordings } from './sync.js'
 import { minimalChange } from '../editor/reload.js'
 import { replay, totals } from './replay.js'
@@ -72,6 +72,35 @@ async function session() {
 }
 
 describe('replay', () => {
+  it('credits typing on the first computer when Replay opens on a second computer', async () => {
+    const text = 'This sentence came from the first computer.'
+    const chunks: string[] = []
+    const machine = (m: string, time: number) => {
+      const rec = createRecorder(memoryFs(), {
+        doc: () => ({ text, draft: 1 }), where: () => ({ depth: 'shape', pass: 'p1' }), header: () => ({}),
+        mirror: (lines) => chunks.push(JSON.stringify({ m, lines })),
+      }, () => time)
+      rec.open(`/${m}/why.md`, true)
+      return rec
+    }
+    const first = machine('first', 1000)
+    first.draft('')
+    first.edit(EditorState.create().update({ changes: { from: 0, insert: text }, userEvent: 'input.type' }))
+    await first.flush()
+    const second = machine('second', 2000)
+    second.draft(text)
+    const recording = await readRecording(second, { recording: async () => mergeRecordings(chunks) })
+    expect(recording.localOnly).toBe(false)
+    const r = await replay(recording.text!)
+    expect(r.final!.doc.toString()).toBe(text)
+    expect(totals(r.final!.spans)).toEqual({ typed: text.length })
+    expect(r.sittings).toHaveLength(2)
+
+    const offline = await readRecording(second, { recording: async () => { throw new Error('offline') } })
+    expect(offline.localOnly).toBe(true)
+    expect(totals((await replay(offline.text!)).final!.spans)).toEqual({ start: text.length })
+  })
+
   it('rebuilds the draft exactly and says where each paste came from', async () => {
     const { text, final } = await session()
     const r = await replay(text)
