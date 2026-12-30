@@ -196,7 +196,9 @@ A writing tool where AI critiques and questions but never writes.
   system menu whole; Linux keeps the system menu, which has no writing
   tools. The working draft is spell checked, with autocorrect off; on macOS
   `lib.rs` registers WebKit's "Check Spelling While Typing" as on, since it
-  ships off), `preamble.ts` (frontmatter and the MDX
+  ships off), `focus.ts` (taking focus never scrolls either draft: macOS's
+  web view ignores `preventScroll`, and CodeMirror's own workaround does not
+  recognize it), `preamble.ts` (frontmatter and the MDX
   `import`/`export` lines start folded, each under one quiet line such as
   "3 imports, 1 export" that unfolds on a click; an unfolded one shows a
   "Hide" pill after its first line that folds it again), `reading.ts` (a curly brace in the left margin spanning

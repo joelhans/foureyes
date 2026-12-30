@@ -12,6 +12,7 @@ import { foldPreamble, preambleExtension } from '../editor/preamble.js'
 import { findExtension } from '../editor/find.js'
 import { askExtension } from '../editor/ask.js'
 import { contextMenuExtension, spellcheck } from '../editor/contextMenu.js'
+import { steadyFocus } from '../editor/focus.js'
 import { conflictsExtension } from '../editor/conflicts.js'
 import { wordCount } from '@stet/core'
 
@@ -72,6 +73,7 @@ export function Editor(props: EditorProps) {
           askExtension(() => latest.current.onAsk),
           contextMenuExtension(() => latest.current.onAsk),
           spellcheck,
+          steadyFocus,
           EditorView.updateListener.of((update) => {
             for (const tr of update.transactions) if (tr.docChanged) latest.current.onEdit(tr, tr.annotation(fromDisk))
             // Before onDocChange, so it weighs the text against the base that goes with it.
