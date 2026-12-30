@@ -4,7 +4,7 @@ import { recordingClient } from '@stet/ai'
 import type { FileSystem } from '../platform/index.js'
 import { createRecorder, readRecording, type Recorder } from './recorder.js'
 import { mergeRecordings } from './sync.js'
-import { minimalChange } from '../editor/reload.js'
+import { minimalChanges } from '../editor/reload.js'
 import { replay, totals } from './replay.js'
 
 vi.mock('../platform/index.js', () => ({ platform: { store: new Map<string, string>() } }))
@@ -224,10 +224,10 @@ describe('replay', () => {
         x.rec.edit(tr)
       }
     }
-    // Stet Sync brings in another computer's text the way the app does: the one change that turns this text into that.
+    // Stet Sync brings in another computer's text the way the app does: the changes that turn this text into that.
     const sync = (x: Machine, text: string) => {
       now += 800
-      const tr = x.box.state.update({ changes: minimalChange(x.box.state.doc.toString(), text) })
+      const tr = x.box.state.update({ changes: minimalChanges(x.box.state.doc.toString(), text) })
       x.box.state = tr.state
       x.rec.edit(tr, 'sync')
     }

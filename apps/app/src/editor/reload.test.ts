@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { EditorState, type Transaction } from '@codemirror/state'
 import { history, redo, undo } from '@codemirror/commands'
-import { prBase, prBaseHistory } from './reload.js'
+import { minimalChanges, prBase, prBaseHistory } from './reload.js'
 import type { PrFile } from '../lib/github.js'
 
 const pr = (sha: string, base: string): PrFile => ({
@@ -27,5 +27,17 @@ describe('prBase', () => {
     redo({ state, dispatch })
     expect(state.doc.toString()).toBe('merged text\n')
     expect(bases(last!)).toEqual(['new'])
+  })
+})
+
+describe('minimalChanges', () => {
+  it.each([
+    ['in other paragraphs', 'One start.\n\nThe middle stays.\n\nLast end.\n', 'One new start.\n\nThe middle stays.\n\nLast ending.\n'],
+    ['in the same paragraph', 'One start. The middle stays. Last end.\n', 'One new start. The middle stays. Last ending.\n'],
+  ])('keeps the cursor where it was between two edits %s', (_where, mine, theirs) => {
+    const state = EditorState.create({ doc: mine, selection: { anchor: mine.indexOf('stays') } })
+    const next = state.update({ changes: minimalChanges(mine, theirs) }).state
+    expect(next.doc.toString()).toBe(theirs)
+    expect(next.selection.main.head).toBe(theirs.indexOf('stays'))
   })
 })
