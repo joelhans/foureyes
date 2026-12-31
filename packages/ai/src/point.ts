@@ -8,7 +8,7 @@ import { parseReader, readerSchema } from './schemas.js'
 export type PointWhy =
   /** The writer just turned to the point and nothing has been said about it yet. */
   | 'open'
-  /** The writer paused after changing the passage in hand, or asked for a check. */
+  /** The writer asked for a check of the passage in hand. */
   | 'check'
   /** The writer said something (the last message of the transcript). */
   | 'reply'
@@ -62,7 +62,7 @@ export const pointInstructions = (canLookUp: boolean) => `${POINT_RULES}\n${look
 
 const WHY: Record<PointWhy, string> = {
   open: 'The writer just turned to this point. Say where to start, in the passage in hand when there is one: what the reader runs into there and the first move to try.',
-  check: 'The writer paused after changing the passage in hand (or asked you to check). Read it as it is now and judge it for this point only: what their change did well, then whether it works or what the reader still runs into.',
+  check: 'The writer asked you to check the passage in hand. Read it as it is now and judge it for this point only: what their change did well, then whether it works or what the reader still runs into.',
   reply: 'Answer the writer, who just spoke.',
   overrule:
     'The writer marked this point done themselves. If the reader would still run into something, say it once, in one sentence, then accept their call. If it works, say so. Set done true and offer, lookup, and choices empty.',

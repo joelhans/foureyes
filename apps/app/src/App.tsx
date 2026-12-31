@@ -109,6 +109,12 @@ const IDLE_MS_AI = 4000
 /** Words of prose before the model reads: under this there is no piece yet to say what it is for. */
 const READ_MIN_WORDS = 150
 
+/** The caret is in a reply box that holds something unsent. */
+const isReplying = () => {
+  const el = document.activeElement
+  return el instanceof HTMLTextAreaElement && el.matches('[data-reply]') && !!el.value.trim()
+}
+
 const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e))
 
 /** The earlier draft's pane is never narrower than this. */
@@ -232,6 +238,8 @@ export function App() {
   /** Notes the reader is looking at again because their text changed. */
   const [revisiting, setRevisiting] = useState<Set<string>>(new Set())
   const [discussErrors, setDiscussErrors] = useState<Record<string, string>>({})
+  /** What the writer has typed in each conversation and not sent, by the same keys as `discussions`: an answer that turns the card never drops it, and it never shows in another conversation. */
+  const [unsent, setUnsent] = useState<Record<string, string | undefined>>({})
   const discussAbort = useRef<AbortController | null>(null)
   /** The thread a lookup is running in. Its own abort, so a reply elsewhere does not cancel a slow lookup. */
   const [researchKey, setResearchKey] = useState<string | null>(null)
@@ -272,6 +280,11 @@ export function App() {
     setAwake(!awake)
   }
   const [cardFace, setCardFace] = useState<CardFace>('letter')
+  /** Turn the card to what just arrived, unless the writer is typing in it: that would take the box from under them. */
+  function turnCard(to: CardFace) {
+    const typing = isReplying()
+    setCardFace((face) => (typing ? face : to))
+  }
   const planning = cardFace === 'talk' || cardFace === 'plan'
   const place: Place = !cardOpen ? 'Write' : briefOpen || depth === 'shape' ? 'Shape' : 'Line'
   const editingPass = place === 'Shape' && !planning && !briefOpen
@@ -986,7 +999,8 @@ export function App() {
       // The letter's points join the pass in its order, their passages found in the draft as it is now.
       onImpression: (i, pass) => {
         // A new letter turns the card to it, unless the writer is in the talk or its plan: a read finishing never takes them away.
-        if (pass === latest.current.activePass) setCardFace((f) => (f === 'talk' || f === 'plan' ? f : 'letter'))
+        const typing = isReplying()
+        if (pass === latest.current.activePass) setCardFace((f) => (typing || f === 'talk' || f === 'plan' ? f : 'letter'))
         setPasses((all) =>
           all.map((p) => (p.id === pass ? { ...p, impression: i, label: p.label ?? i.label, points: anchorSpots(v.state.doc.toString(), withLetter(p.points, i.points)) } : p)),
         )
@@ -1069,7 +1083,9 @@ export function App() {
     setActivePass(id)
     latest.current.activePass = id
     setSelectedId(null)
-    setCardFace('letter')
+    // A pass that arrives while the writer types in the talk waits for them there. A point belongs to the pass just left, so it always turns.
+    const typing = isReplying()
+    setCardFace((f) => (typing && f !== 'point' ? f : 'letter'))
   }
 
   /** A planned pass already has its points. Its first score comes from opening one. */
@@ -1094,12 +1110,9 @@ export function App() {
     const at = v && hereOf(v.state)
     return v && at ? v.state.sliceDoc(at.from, at.to) : null
   }
-  /** What the marked passage said when Foureyes last read it; a pause reads it again only once it says something else. */
-  const checkedText = useRef<string | null>(null)
   /** The draft when Foureyes last read the point, so Foureyes may quote back what a change has since cut. */
   const checkedDoc = useRef('')
   function markChecked() {
-    checkedText.current = hereText()
     checkedDoc.current = proseOf(view.current?.state.doc.toString() ?? '')
   }
 
@@ -1298,7 +1311,7 @@ export function App() {
     ...(point.brief ? { brief: point.brief } : {}),
   })
 
-  /** Foureyes reading the passage in hand: after a pause in it, or Check now. */
+  /** Foureyes reading the passage in hand (Check now). */
   const [checking, setChecking] = useState<string | null>(null)
 
   /** One turn of Foureyes working a point with the writer (pointTurn): opening it, checking the passage, answering, or hearing it was marked done. */
@@ -1356,21 +1369,6 @@ export function App() {
         setChecking(null)
       }
     }
-  }
-
-  /** After a pause in typing, Foureyes reads the passage in hand once, if the writer changed it. */
-  const checkTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
-  function touchPoint() {
-    if (checkTimer.current) clearTimeout(checkTimer.current)
-    const id = hereOn.current ? latest.current.passes.find((p) => p.id === latest.current.activePass)?.current : undefined
-    if (!id || !latest.current.client) return
-    checkTimer.current = setTimeout(() => {
-      const now = hereText()
-      const point = pointById(id)
-      if (!hereOn.current || !point || point.status !== 'open' || now === null || now === checkedText.current) return
-      if (latest.current.passes.find((p) => p.id === latest.current.activePass)?.current !== id) return
-      void talkPoint(id, 'check')
-    }, IDLE_MS_AI)
   }
 
   /** The word count a request for a length asks to reach, counted from the draft as it stands now. */
@@ -1436,10 +1434,11 @@ export function App() {
       const thread = [...(latest.current.discussions[TALK_KEY] ?? sent), reply]
       setDiscussions((d) => ({ ...d, [TALK_KEY]: thread }))
       latest.current.discussions = { ...latest.current.discussions, [TALK_KEY]: thread }
-      if (reply.plan) setCardFace((face) => face === 'talk' || face === 'letter' ? 'plan' : face)
+      const typing = isReplying()
+      if (reply.plan) setCardFace((face) => !typing && (face === 'talk' || face === 'letter') ? 'plan' : face)
       if (reply.read && text.trim()) {
         startPass(text.trim())
-        setCardFace('letter')
+        turnCard('letter')
       }
       if (reply.suggestLookup) void lookUp(TALK_KEY, null, reply.suggestLookup)
     } catch (e) {
@@ -1644,6 +1643,7 @@ export function App() {
     researchAbort.current?.abort()
     stopOpening()
     setDiscussions({})
+    setUnsent({})
     setDiscussErrors({})
     setDiscussBusy(null)
     // A fresh first pass: like a new file's, it asks what to read for before the model reads.
@@ -1695,6 +1695,7 @@ export function App() {
     // A draft started from a rewrite plan carries the talk that made it, and the plan's passes are its passes.
     const talked: Record<string, DiscussionMessage[]> = plan ? { [TALK_KEY]: l.discussions[TALK_KEY] ?? [] } : {}
     setDiscussions(talked)
+    setUnsent({})
     latest.current.discussions = talked
     setRead({})
     latest.current.read = {}
@@ -1963,6 +1964,8 @@ export function App() {
     busyKey: discussBusy,
     errors: discussErrors,
     canDiscuss: client !== null,
+    unsent,
+    onUnsent: (key, text) => setUnsent((u) => ({ ...u, [key]: text })),
     onDiscuss: (key, note, text) => void discuss(key, note, text),
     researchKey,
     onStopLookup: () => researchAbort.current?.abort(),
@@ -2220,6 +2223,7 @@ export function App() {
     researchAbort.current?.abort()
     stopOpening()
     setDiscussions(session?.discussions ?? {})
+    setUnsent({})
     setDiscussErrors({})
     setDiscussBusy(null)
     setSelectedId(null)
@@ -2704,6 +2708,8 @@ export function App() {
                 onStopLookup={noteCtx.onStopLookup}
                 canSend={client !== null}
                 error={discussErrors[TALK_KEY] || null}
+                unsent={unsent[TALK_KEY] ?? ''}
+                onUnsent={(text) => noteCtx.onUnsent(TALK_KEY, text)}
                 onSend={(text) => void discuss(TALK_KEY, null, text)}
               />
             </Activity>
@@ -2755,7 +2761,6 @@ export function App() {
                 if (latest.current.prFile) syncUncommitted()
                 syncSoon()
                 if (editingStep) loop.current?.touch()
-                touchPoint()
                 checkMoved()
               }}
               onEdit={(tr, from) => rec.edit(tr, from)}

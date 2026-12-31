@@ -15,6 +15,9 @@ export interface NoteContext {
   busyKey: string | null
   errors: Record<string, string>
   canDiscuss: boolean
+  /** What the writer has typed in each conversation and not sent, by the same keys. */
+  unsent: Record<string, string | undefined>
+  onUnsent: (key: string, text: string | undefined) => void
   onDiscuss: (key: string, note: Note, text: string) => void
   /** The thread a lookup is running in, if any. */
   researchKey: string | null
@@ -81,7 +84,7 @@ const NoteQuote = ({ note, ctx }: { note: Note; ctx: NoteContext }) =>
 
 /** An empty thread waits for Reply; an existing conversation is always visible. */
 function NoteReplies({ note, ctx, aside }: { note: Note; ctx: NoteContext; aside?: ReactNode }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(!!ctx.unsent[note.id])
   const messages = ctx.discussions[note.id] ?? []
   return (
     <>
@@ -101,6 +104,8 @@ function NoteReplies({ note, ctx, aside }: { note: Note; ctx: NoteContext; aside
             error={ctx.errors[note.id] ?? null}
             canSend={ctx.canDiscuss}
             placeholder="Talk back about this note. Enter to send."
+            unsent={ctx.unsent[note.id] ?? ''}
+            onUnsent={(text) => ctx.onUnsent(note.id, text)}
             onSend={(text) => ctx.onDiscuss(note.id, note, text)}
             researching={ctx.researchKey === note.id}
             onStopLookup={ctx.onStopLookup}

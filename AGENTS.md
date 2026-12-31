@@ -33,8 +33,8 @@ update takes the old app's place.
   conversation the writer asked, so the reader may offer a short example
   when asked for wording; the reply is shown as it is, never dropped.
 - AI runs only when the writer asks (replies under a note or about a
-  Shape point, turning to a point nothing has been said about, a pause
-  after changing the passage a point is on, and research, which is slow
+  Shape point, turning to a point nothing has been said about,
+  Check now on the passage a point is on, and research, which is slow
   and costly and runs only in answer to something the writer sent, when
   Foureyes's reply to it names a fact to check), as a critic that reads each step once (each Shape pass,
   and Line). Shape works through points in a floating card; Line's notes
@@ -373,16 +373,15 @@ update takes the old app's place.
   note's thread came with it). The point is worked by `pointTurn`
   (`packages/ai/src/point.ts`, `talkPoint` in App): Foureyes opens a point
   nothing has been said about (what the reader runs into, the first move);
-  after a pause (`IDLE_MS_AI`) in which the writer changed the passage in
-  hand (`touchPoint`, once per change), or on Check now, it judges that
-  passage as it reads now, saying what the change did well before what
+  on Check now, and never on its own while the writer edits, it judges the
+  passage in hand as it reads now, saying what the change did well before what
   remains; and it answers replies. A reply carries at most one suggestion,
   which is the card's next step: `offer` (Take me there: verbatim words of
   the next passage, one of the point's spots or a new one where the same
   thing recurs, kept only when the words are in the draft; "One more thing…
   Ready to jump there?"), `suggestLookup` (a lookup, which runs at once), or `choices` (two
-  answers to a decision, sent as the writer's reply). Otherwise the card
-  shows only Check now and Show me where. When Foureyes finds every place works it marks the
+  answers to a decision, sent as the writer's reply). Check now and Show me
+  where stay under it. When Foureyes finds every place works it marks the
   point done ("Foureyes marked as Done") and the card offers Next point. Mark
   done in the menu closes it whatever Foureyes thinks; Foureyes says once what the
   reader would still run into and accepts it. Each point that closes,
@@ -618,7 +617,11 @@ update takes the old app's place.
   Per-note replies use `Thread.tsx`. Every reply box is its `Composer`:
   three lines tall, growing with the text up to `COMPOSER_MAX_PX` and
   scrolling past it, with a round Send arrow at its bottom right, inside
-  the box and dimmed while it is empty; Enter sends, Shift+Enter breaks the line. As it grows into a filling
+  the box and dimmed while it is empty; Enter sends, Shift+Enter breaks the line.
+  The writer can type while Foureyes answers; only sending waits. Unsent text
+  is kept per conversation (`unsent` in App, `NoteContext`), and an answer
+  never turns the card while the writer types in it (`turnCard`); a point that closes
+  keeps its box while it holds something unsent. As it grows into a filling
   thread's room, the messages move up with it, so the last one is never
   under it.
   Research: its Research category lists sources (`Settings.research`,

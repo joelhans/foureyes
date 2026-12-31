@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, type ReactNode, type RefObject } from 'react'
 import type { DiscussionMessage } from '@stet/ai'
 import { ArrowUp, Check, ChevronDown, PenLine, Search, X } from 'lucide-react'
 import { ModelNotice } from './ModelNotice.js'
@@ -11,6 +11,9 @@ export interface ThreadProps {
   /** False when no model is configured; the box explains instead of sending. */
   canSend: boolean
   placeholder: string
+  /** What the writer has typed here and not sent. It lives above the thread, so an answer that turns the card never drops it. */
+  unsent: string
+  onUnsent: (text: string) => void
   onSend: (text: string) => void
   /** A lookup is running in this thread; it takes a while. */
   researching?: boolean
@@ -237,13 +240,17 @@ const COMPOSER_MAX_PX = 220
  * The box the writer talks to Foureyes in, like Amp's own: three lines tall,
  * growing as they type (upward, where it sits at the foot of a column) until
  * COMPOSER_MAX_PX, then scrolling. Send sits inside it, at
- * its foot. Enter sends; Shift+Enter makes a new line.
+ * its foot. Enter sends; Shift+Enter makes a new line. While Foureyes is
+ * busy the writer can keep typing; only sending waits.
  */
 export function Composer(p: {
   value: string
   onChange: (value: string) => void
   placeholder: string
+  /** There is no model to send to. */
   disabled?: boolean
+  /** Foureyes is still answering. */
+  busy?: boolean
   onSend: () => void
   boxRef?: RefObject<HTMLTextAreaElement | null>
 }) {
@@ -256,7 +263,7 @@ export function Composer(p: {
     el.style.height = `${Math.min(el.scrollHeight, COMPOSER_MAX_PX)}px`
     el.style.overflowY = el.scrollHeight > COMPOSER_MAX_PX ? 'auto' : 'hidden'
   }, [p.value, box])
-  const has = !!p.value.trim()
+  const canSend = !!p.value.trim() && !p.disabled && !p.busy
   return (
     <div
       className={`flex shrink-0 flex-col rounded-xl border border-line bg-bg focus-within:border-accent ${p.disabled ? 'opacity-70' : ''}`}
@@ -266,6 +273,7 @@ export function Composer(p: {
     >
       <textarea
         ref={box}
+        data-reply
         className="block w-full resize-none border-0 bg-transparent px-3 pt-2.5 pb-1 text-[13px] leading-[1.45] outline-none focus:outline-none"
         rows={3}
         placeholder={p.placeholder}
@@ -275,7 +283,7 @@ export function Composer(p: {
         onKeyDown={(e) => {
           if (e.key === 'Enter' && !e.shiftKey) {
             e.preventDefault()
-            if (has && !p.disabled) p.onSend()
+            if (canSend) p.onSend()
           }
         }}
       />
@@ -284,7 +292,7 @@ export function Composer(p: {
         <button
           className="grid size-7 place-items-center rounded-full border-0 bg-accent p-0 text-white hover:border-0 hover:opacity-90 disabled:bg-line-strong"
           onClick={p.onSend}
-          disabled={!has || p.disabled}
+          disabled={!canSend}
           aria-label="Send"
           title="Send (Enter)"
         >
@@ -295,8 +303,7 @@ export function Composer(p: {
   )
 }
 
-export function Thread({ messages, busy, error, canSend, placeholder, onSend, researching, onStopLookup, about, onClearAbout, fill, footer }: ThreadProps) {
-  const [draft, setDraft] = useState('')
+export function Thread({ messages, busy, error, canSend, placeholder, unsent, onUnsent, onSend, researching, onStopLookup, about, onClearAbout, fill, footer }: ThreadProps) {
   const tail = useRef<HTMLDivElement>(null)
   const box = useRef<HTMLTextAreaElement>(null)
   const list = useRef<HTMLDivElement>(null)
@@ -350,10 +357,8 @@ export function Thread({ messages, busy, error, canSend, placeholder, onSend, re
 
   const pending = busy || !!researching
   function submit() {
-    const text = draft.trim()
-    if (!text || pending || !canSend) return
-    setDraft('')
-    onSend(text)
+    onUnsent('')
+    onSend(unsent.trim())
   }
   return (
     <div className={fill ? 'flex min-h-0 min-w-0 flex-col gap-2' : 'grid min-w-0 gap-2'}>
@@ -373,10 +378,11 @@ export function Thread({ messages, busy, error, canSend, placeholder, onSend, re
       {about && <About about={about} onClear={onClearAbout} />}
       <Composer
         boxRef={box}
-        value={draft}
-        onChange={setDraft}
+        value={unsent}
+        onChange={onUnsent}
         placeholder={canSend ? placeholder : 'Set up a model to talk with the reader.'}
-        disabled={!canSend || pending}
+        disabled={!canSend}
+        busy={pending}
         onSend={submit}
       />
       {!fill && <div ref={tail} />}

@@ -72,7 +72,7 @@ export interface ShapeCardProps {
   onPointStatus: (id: string, status: Point['status']) => void
   /** Each point's conversation is keyed by its id, with the busy and error states every thread shares. */
   ctx: NoteContext
-  /** Foureyes is reading the passage in hand after a pause (or Check now). */
+  /** Foureyes is reading the passage in hand (Check now). */
   checking: boolean
   /** Points whose opening message Foureyes is still writing. */
   opening: string[]
@@ -204,7 +204,6 @@ export function ShapeCard(p: ShapeCardProps) {
   /** An earlier draft's pass on show, read only. */
   const [looking, setLooking] = useState<{ draft: Draft; pass: ShapePass } | null>(null)
   const messages = useRef<HTMLOListElement>(null)
-  const [reply, setReply] = useState('')
   const head = useRef<HTMLDivElement>(null)
   const body = useRef<HTMLDivElement>(null)
 
@@ -242,9 +241,6 @@ export function ShapeCard(p: ShapeCardProps) {
   /** This plan's passes, once made here. */
   const made = plan ? p.passes.filter((x) => x.plan === plan.id) : []
   const planCount = plan ? plan.passes.reduce((n, x) => n + x.points.length, 0) : 0
-  useEffect(() => {
-    setReply('')
-  }, [pointId])
   const left = points.filter((x) => x.status === 'open').length
   /** What the card shows of each half: what the draft answers (open until the writer starts talking), and the conversation. */
   const [reviewOpen, setReviewOpen] = useState<boolean | null>(null)
@@ -298,15 +294,14 @@ export function ShapeCard(p: ShapeCardProps) {
   }, [faceKey])
   /** The question is showing: a new pass, or the first pass, which waits to be asked once there is something to read against. */
   const asking = !rewriting && (newPassOpen || !!pass.unasked)
-  /** What the writer types in the one box: sent to Foureyes, which reads for it, offers to go through feedback, or talks. */
-  const [ask, setAsk] = useState('')
+  /** What the writer has typed to Foureyes about the piece and not sent: the question, the talk and the plan are one conversation, so they share it. */
+  const ask = p.ctx.unsent[TALK_KEY] ?? ''
+  const setAsk = (text: string) => p.ctx.onUnsent(TALK_KEY, text)
   /** A rewrite plan the writer is starting the next draft with, while they pick where it starts from. */
   const [planDraft, setPlanDraft] = useState<Plan | null>(null)
-  const [planReply, setPlanReply] = useState('')
   const startPass = (focus = '') => {
     p.onNewPass(focus)
     setNewPassOpen(false)
-    setAsk('')
   }
   const pick = (run: () => void) => () => {
     setMenu(null)
@@ -646,7 +641,8 @@ export function ShapeCard(p: ShapeCardProps) {
         value={ask}
         onChange={setAsk}
         placeholder="Ask for a read, paste feedback, or think out loud…"
-        disabled={!p.ctx.canDiscuss || talkBusy}
+        disabled={!p.ctx.canDiscuss}
+        busy={talkBusy}
         onSend={sendAsk}
       />
       {!p.ctx.canDiscuss && <p className="text-xs text-muted">Shape needs a model in the desktop app. Line works offline.</p>}
@@ -1076,15 +1072,14 @@ export function ShapeCard(p: ShapeCardProps) {
   const inHand = onPoint ? point.spots[point.at ?? 0]?.quote : undefined
   const jumped = !!latestSaid?.offer && !!inHand && (inHand.includes(latestSaid.offer) || latestSaid.offer.includes(inHand))
   const suggestion = jumped ? { ...latestSaid!, offer: undefined } : latestSaid
+  const reply = (pointId && p.ctx.unsent[pointId]) || ''
   const send = (text: string) => {
     if (!pointId || !text.trim() || waiting) return
     p.onSend(pointId, text.trim())
-    setReply('')
   }
 
-  /** At most one thing to do next: Foureyes's suggestion, or a quiet line saying it reads the passage when the writer pauses. */
-  const nextStep = (pt: Point) => {
-    if (waiting) return null
+  /** Foureyes's suggestion, at most one. */
+  const suggested = (pt: Point) => {
     if (suggestion?.choices) {
       return (
         <span className="mt-2.5 flex flex-wrap gap-1.5">
@@ -1103,6 +1098,11 @@ export function ShapeCard(p: ShapeCardProps) {
         </button>
       )
     }
+    return null
+  }
+  /** What the writer can do next. Foureyes reads a changed passage only when asked, so Check now stays beside a suggestion. */
+  const nextStep = (pt: Point) => {
+    if (waiting) return null
     const where = pt.spots.length === 1 && !p.hereInSight && (
       <button className={link} onClick={p.onShowWhere}>
         Show me where
@@ -1118,14 +1118,18 @@ export function ShapeCard(p: ShapeCardProps) {
         </p>
       )
     }
-    if (pt.brief && !pt.spots.length) return null
     return (
-      <p className="mt-2.5 mb-0 text-[12px] leading-[1.5] text-muted">
-        <button className={link} onClick={() => p.onCheck(pt.id)} title="Foureyes reads the marked passage on its own when you pause after changing it">
-          Check now
-        </button>
-        {where && <> · {where}</>}
-      </p>
+      <>
+        {suggested(pt)}
+        {!(pt.brief && !pt.spots.length) && (
+          <p className="mt-2.5 mb-0 text-[12px] leading-[1.5] text-muted">
+            <button className={link} onClick={() => p.onCheck(pt.id)} title="Ask Foureyes to read the marked passage as it is now">
+              Check now
+            </button>
+            {where && <> · {where}</>}
+          </p>
+        )}
+      </>
     )
   }
 
@@ -1180,21 +1184,23 @@ export function ShapeCard(p: ShapeCardProps) {
           finished
         ))
       ) : (
-        <>
-          {nextStep(point)}
-          {/* The box stays under Foureyes's answers to a decision too: the writer may have a third. */}
-          {p.ctx.canDiscuss && (
-            <div className="mt-3">
-              <Composer
-                value={reply}
-                onChange={setReply}
-                placeholder={suggestion?.choices ? 'Or answer in your own words…' : point.brief ? 'Answer in your own words, or say what you changed…' : 'Ask Foureyes, or say what you changed…'}
-                disabled={waiting}
-                onSend={() => send(reply)}
-              />
-            </div>
-          )}
-        </>
+        nextStep(point)
+      )}
+      {/* The box stays under Foureyes's answers to a decision too: the writer may have a third. It outlasts the point closing while it holds something unsent. */}
+      {p.ctx.canDiscuss && (point.status !== 'done' || p.ctx.unsent[point.id] !== undefined) && (
+        <div className="mt-3">
+          <Composer
+            key={point.id}
+            value={reply}
+            onChange={(text) => p.ctx.onUnsent(point.id, text)}
+            placeholder={suggestion?.choices ? 'Or answer in your own words…' : point.brief ? 'Answer in your own words, or say what you changed…' : 'Ask Foureyes, or say what you changed…'}
+            busy={waiting}
+            onSend={() => {
+              p.ctx.onUnsent(point.id, undefined)
+              send(reply)
+            }}
+          />
+        </div>
       )}
     </>
   )
@@ -1255,6 +1261,8 @@ export function ShapeCard(p: ShapeCardProps) {
           error={p.ctx.errors[TALK_KEY] || null}
           canSend={p.ctx.canDiscuss}
           placeholder={p.about ? 'What do you want to know about it?' : planningFace ? 'Reply to Foureyes…' : p.earlier.length ? 'Ask Foureyes about the rewrite…' : 'Ask Foureyes about the piece…'}
+          unsent={ask}
+          onUnsent={setAsk}
           onSend={(text) => p.onTalkSend(text, 'talk', p.about ?? undefined)}
           about={p.about}
           onClearAbout={p.onClearAbout}
@@ -1403,13 +1411,13 @@ export function ShapeCard(p: ShapeCardProps) {
       {p.ctx.errors[TALK_KEY] && <ModelNotice text={p.ctx.errors[TALK_KEY]} />}
       {p.ctx.canDiscuss && !made.some((x) => x.points.some((y) => y.status === 'done')) && (
         <Composer
-          value={planReply}
-          onChange={setPlanReply}
+          value={ask}
+          onChange={setAsk}
           placeholder="Change the plan…"
-          disabled={talkBusy}
+          busy={talkBusy}
           onSend={() => {
-            p.onTalkSend(planReply, 'plan')
-            setPlanReply('')
+            p.onTalkSend(ask, 'plan')
+            setAsk('')
           }}
         />
       )}
@@ -1456,7 +1464,6 @@ export function ShapeCard(p: ShapeCardProps) {
               onClick={() => {
                 setConfirmingReset(false)
                 setNewPassOpen(false)
-                setAsk('')
                 p.onStartOver()
               }}
             >
