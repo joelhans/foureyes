@@ -618,6 +618,7 @@ update takes the old app's place.
   three lines tall, growing with the text up to `COMPOSER_MAX_PX` and
   scrolling past it, with a round Send arrow at its bottom right, inside
   the box and dimmed while it is empty; Enter sends, Shift+Enter breaks the line.
+  Autocorrect is off in it, as in the draft and the commit message.
   The writer can type while Foureyes answers; only sending waits. Unsent text
   is kept per conversation (`unsent` in App, `NoteContext`), and an answer
   never turns the card while the writer types in it (`turnCard`); a point that closes

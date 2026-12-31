@@ -274,6 +274,8 @@ export function Composer(p: {
       <textarea
         ref={box}
         data-reply
+        autoCorrect="off"
+        autoCapitalize="off"
         className="block w-full resize-none border-0 bg-transparent px-3 pt-2.5 pb-1 text-[13px] leading-[1.45] outline-none focus:outline-none"
         rows={3}
         placeholder={p.placeholder}
