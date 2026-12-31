@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Foureyes's .msi uninstalls Stet's (they share an upgradeCode), but Tauri's
+     installer keeps shortcuts through an upgrade, expecting the new version to
+     have the same name. Stet's would stay and open nothing, so remove them. -->
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Fragment>
+    <DirectoryRef Id="ProgramMenuFolder">
+      <Directory Id="StetProgramsFolder" Name="Stet">
+        <Component Id="RemoveStetShortcuts" Guid="*">
+          <RemoveFile Id="StetDesktopShortcut" Directory="DesktopFolder" Name="Stet.lnk" On="install" />
+          <RemoveFile Id="StetStartMenuShortcut" Name="Stet.lnk" On="install" />
+          <RemoveFolder Id="StetProgramsFolder" On="both" />
+          <RegistryValue Root="HKCU" Key="Software\stet\Foureyes" Name="Stet Shortcuts Removed" Type="integer" Value="1" KeyPath="yes" />
+        </Component>
+      </Directory>
+    </DirectoryRef>
+  </Fragment>
+</Wix>

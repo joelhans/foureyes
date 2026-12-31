@@ -11,8 +11,10 @@ installed copy depends on them, so do not rename them: the bundle identifier
 and copy source in recordings; and `DROPPED_REPLY` in `sessionStore.ts`. The
 crate and its binary stay `stet`, as do the `@stet/*` packages and `stet-*`
 CSS classes. In `tauri.conf.json`, the MSI `upgradeCode` is the one Stet's
-installer had, and the `.deb` and `.rpm` replace the `stet` package, so an
-update takes the old app's place.
+installer had (`windows/replace-stet.wxs` removes the shortcuts it leaves),
+the `.exe` installs over Stet in its own folder (`windows/replace-stet.nsh`),
+and the `.deb` and `.rpm` replace the `stet` package, so an update takes the
+old app's place.
 
 ## Non-negotiables
 

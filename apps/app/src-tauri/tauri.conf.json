@@ -34,7 +34,14 @@
       "deb": { "conflicts": ["stet"], "replaces": ["stet"] },
       "rpm": { "obsoletes": ["stet"] }
     },
-    "windows": { "wix": { "upgradeCode": "9d8de49f-2f3c-54d8-830e-b49680b6334d" } }
+    "windows": {
+      "wix": {
+        "upgradeCode": "9d8de49f-2f3c-54d8-830e-b49680b6334d",
+        "fragmentPaths": ["windows/replace-stet.wxs"],
+        "componentRefs": ["RemoveStetShortcuts"]
+      },
+      "nsis": { "installerHooks": "windows/replace-stet.nsh" }
+    }
   },
   "plugins": {
     "updater": {
