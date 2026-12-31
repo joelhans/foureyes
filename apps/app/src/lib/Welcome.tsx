@@ -78,7 +78,7 @@ export function Welcome({ quartet, provider, onPick, onSample, onOpen, onOpenPr,
               <ProviderRow key={p.id} label={p.label} program={p.program} helpURL={p.helpURL} login={logins[p.id]} chosen={provider === p.id} onPick={() => onPick(p.id)} />
             ))}
           </div>
-          <p className="mt-2 mb-0 text-[12px] leading-normal text-muted">Without one, Foureyes still runs its offline checks: long sentences and long paragraphs.</p>
+          <p className="mt-2 mb-0 text-[12px] leading-normal text-muted">Without one, Foureyes still points out long paragraphs.</p>
         </section>
 
         <section className="mt-9 grid gap-2" aria-label="Start">

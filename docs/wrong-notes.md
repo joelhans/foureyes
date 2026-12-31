@@ -41,6 +41,8 @@ The nearby note about who felt the camaraderie identified a specific
 ambiguity. Keep that distinction: a long sentence can carry a deliberate
 rhythm. Test a clear long sentence beside a short one with a confusing
 referent. Only the latter needs a clarity note. See [style coaching](feature-requests.md).
+The sentence check is gone; the Line read still asks about a sentence that
+has to be read twice.
 
 ### 2026-11-14 · product launch post · line · clarity
 

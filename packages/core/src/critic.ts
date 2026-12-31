@@ -97,7 +97,6 @@ export async function* mergeStreams<T>(sources: AsyncIterable<T>[]): AsyncGenera
   }
 }
 
-const LONG_SENTENCE_WORDS = 35
 const LONG_PARAGRAPH_WORDS = 150
 
 function wordCount(s: string): number {
@@ -105,7 +104,7 @@ function wordCount(s: string): number {
 }
 
 /**
- * Offline critic with a few mechanical checks. Exists so the whole pipeline
+ * Offline critic with one mechanical check, the long paragraph. Exists so the whole pipeline
  * (critique → anchor → decorate → toggle) works without an API key, and as a
  * floor the AI critic should clear.
  */
@@ -116,7 +115,7 @@ export const heuristicCritic: Critic = {
     if (depth !== 'line') return
     const drafts: Draft[] = []
 
-    // Word counts: a long paragraph or a long sentence is where the reader runs out of breath.
+    // A long paragraph may carry more than one idea. A long sentence is not a note: it can be a deliberate rhythm, and a count cannot say where the reader got lost.
     const paragraphs = doc.split(/\n\s*\n/)
     for (const para of paragraphs) {
       const trimmed = para.trim()
@@ -134,19 +133,6 @@ export const heuristicCritic: Critic = {
           body: `This paragraph runs ${wordCount(trimmed)} words. Is it carrying more than one idea?`,
           mechanical: true,
         })
-      }
-
-      for (const sentence of trimmed.match(/[^.!?]+[.!?]+(\s|$)/g) ?? []) {
-        const n = wordCount(sentence)
-        if (n > LONG_SENTENCE_WORDS) {
-          drafts.push({
-            kind: 'clarity',
-            severity: 'low',
-            quote: sentence.trim(),
-            body: `${n} words in one sentence. Where does the reader get to breathe?`,
-            mechanical: true,
-          })
-        }
       }
     }
 

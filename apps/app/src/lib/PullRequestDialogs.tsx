@@ -462,7 +462,8 @@ export function CommitDialog({ file, onCommit, onClose }: { file: PrFile; onComm
       >
         <label className="field">
           <span>Message</span>
-          <input type="text" value={message} onChange={(e) => setMessage(e.currentTarget.value)} autoFocus />
+          {/* As in the draft, macOS corrects nothing: its autocorrect capitalizes a deliberately lowercase opening. */}
+          <input type="text" value={message} onChange={(e) => setMessage(e.currentTarget.value)} autoCorrect="off" autoCapitalize="off" autoFocus />
         </label>
         {error && <ErrorText>{error}</ErrorText>}
         <Footer>

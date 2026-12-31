@@ -108,8 +108,8 @@ update takes the old app's place.
   section. `CriticInput` carries `depth`, the writer's `focus` for a
   Shape pass, every pass's `points` so a new letter does not repeat them,
   an optional house `guide` (text the reader judges by), and
-  `onImpression`; the heuristic word counts (long paragraph, long sentence)
-  run only at `line`.
+  `onImpression`; the heuristic word count (a long paragraph, never a long
+  sentence: length alone names no place the reader got lost) runs only at `line`.
 - `packages/sync` — Foureyes Sync's client, pure TypeScript on WebCrypto and
   Automerge (its WebAssembly loads only once sync is on, `initSync`).
   `crypto.ts`: one 32-byte secret gives an AES-GCM key that seals every
