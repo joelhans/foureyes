@@ -4,7 +4,7 @@
 import tauri from '../../../app/src-tauri/tauri.conf.json'
 
 export const version: string = tauri.version
-export const repo = 'https://github.com/joelhans/stet'
+export const repo = 'https://github.com/joelhans/foureyes'
 export const release = `${repo}/releases/tag/v${version}`
 export const platforms = 'Open-source for macOS, Linux, and Windows.'
 

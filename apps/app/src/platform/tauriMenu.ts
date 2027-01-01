@@ -120,8 +120,8 @@ export function tauriMenu(): AppMenu {
           comments: 'A writing tool that reads and asks. It never writes.',
           copyright: '© 2026 Joel Hans',
           license: 'MIT',
-          website: 'https://github.com/joelhans/stet',
-          websiteLabel: 'github.com/joelhans/stet',
+          website: 'https://github.com/joelhans/foureyes',
+          websiteLabel: 'github.com/joelhans/foureyes',
         },
       },
     }

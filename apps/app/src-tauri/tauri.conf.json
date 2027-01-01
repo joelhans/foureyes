@@ -46,7 +46,7 @@
   "plugins": {
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDdEOUU5Rjc3ODQwNTc4MUQKUldRZGVBV0VkNStlZlY5cExPcmtzN2hHbFZiRjhqR05ucVQ0ZFUzck1tTjlySDQyb3VHK0pqUFoK",
-      "endpoints": ["https://github.com/joelhans/stet/releases/latest/download/latest.json"],
+      "endpoints": ["https://github.com/joelhans/foureyes/releases/latest/download/latest.json"],
       "windows": { "installMode": "passive" }
     }
   }

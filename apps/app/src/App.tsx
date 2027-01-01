@@ -2561,7 +2561,7 @@ export function App() {
                   <button className="flex items-center gap-2 font-bold text-done" onClick={() => void installUpdate(updateState.update)}>
                     <CircleArrowUp size={16} aria-hidden /> Restart for Foureyes {updateState.update.version}
                   </button>
-                  <button onClick={() => void platform.openURL(`https://github.com/joelhans/stet/releases/tag/v${updateState.update.version}`)}>What’s new?</button>
+                  <button onClick={() => void platform.openURL(`https://github.com/joelhans/foureyes/releases/tag/v${updateState.update.version}`)}>What’s new?</button>
                 </>
               ) : (
                 <>

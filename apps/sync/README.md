@@ -14,7 +14,7 @@ The address has to stay the same, because every computer keeps it in its setup c
 On the server, start Claude Code or Codex and paste this prompt. It asks which HTTPS route you want, sets everything up, and checks it.
 
 ````text
-Set up a Foureyes Sync server on this machine. Foureyes Sync is the self-hosted sync server for the Foureyes writing app; it stores only ciphertext. Its code and Dockerfile are in https://github.com/joelhans/stet under apps/sync (on the `sync` branch until it reaches main).
+Set up a Foureyes Sync server on this machine. Foureyes Sync is the self-hosted sync server for the Foureyes writing app; it stores only ciphertext. Its code and Dockerfile are in https://github.com/joelhans/foureyes under apps/sync.
 
 First ask me two things, then do the rest without asking unless something below says to:
 1. Caddy or ngrok for HTTPS. If Caddy: the domain name, which must already point at this machine. If ngrok: the stable domain to use (a reserved or static one, since the address must never change).
@@ -22,7 +22,7 @@ First ask me two things, then do the rest without asking unless something below 
 
 Then:
 - Check that Docker works. If it is missing, ask before installing it.
-- Clone the repository on the right branch.
+- Clone the repository.
 - Write the token to ~/stet-sync/env as `STET_SYNC_TOKEN=<value>`, with the value from `openssl rand -base64 32` and the file readable only by me (chmod 600). If that file already exists, keep its token.
 - Build the image from the repository root: `docker build -f apps/sync/Dockerfile -t stet-sync .`
 - Run it as a container named stet-sync with `--restart unless-stopped`, `-p 127.0.0.1:8080:8080` (localhost only; HTTPS goes in front), `-v stet-sync:/data` (the database lives in this volume, so never delete it), and `--env-file ~/stet-sync/env`. If a stet-sync container already exists, replace the container and keep the volume.
@@ -41,7 +41,7 @@ Finish by telling me the server address and the token, which I type into Setting
 Clone the code, make the token, and start the container. The container listens only on localhost, and HTTPS goes in front of it.
 
 ```sh
-git clone --branch sync https://github.com/joelhans/stet.git ~/stet
+git clone https://github.com/joelhans/foureyes.git ~/stet
 cd ~/stet
 mkdir -p ~/stet-sync
 (umask 077 && echo "STET_SYNC_TOKEN=$(openssl rand -base64 32)" > ~/stet-sync/env)
