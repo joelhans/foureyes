@@ -759,10 +759,13 @@ old app's place.
   and `codex` are installed and signed in (`checkLogin` in
   `packages/ai/src/cli.ts`: `claude auth status` and `codex login status`,
   no model call) with the one command that fixes each, and Try it on a
-  sample draft (`lib/sample.ts`: a short post with the problems a first
-  read should find and a brief already filled, written once to `sample/`
-  in the app's data folder so it keeps its notes like any file), Open a
-  draft, or a blank page.
+  sample draft (`lib/sample.ts`: Joel's own first draft of "Give more than
+  you take", word for word, typos included; never replace it with invented
+  or model-written prose, and it has no brief; written once to `sample/`
+  in the app's data folder so it keeps its notes like any file. While it is
+  on Draft 1 a callout over its first line, `editor/starter.ts`, says whose
+  draft it is and links to the finished post; it is never part of the
+  text), Open a draft, or a blank page.
   Sync (`lib/sync.ts`, Settings ▸ Sync, `docs/plan-sync.md`): with a Foureyes
   Sync server set, a file opened from GitHub, by its PR or its branch
   (only those: a local file has no name that is the same on every machine), is the same on every machine the writer

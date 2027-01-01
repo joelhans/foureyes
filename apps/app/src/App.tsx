@@ -68,7 +68,7 @@ import { SettingsPage } from './lib/SettingsPage.js'
 import { ReplayPage } from './lib/ReplayPage.js'
 import { Welcome } from './lib/Welcome.js'
 import { WriteChorus } from './lib/WriteChorus.js'
-import { isSample, SAMPLE_BRIEF, SAMPLE_NAME, SAMPLE_TEXT, samplePath } from './lib/sample.js'
+import { isSample, SAMPLE_NAME, SAMPLE_TEXT, samplePath } from './lib/sample.js'
 import { startCritiqueLoop, type CritiqueLoop, type CritiqueStatus } from './lib/critique.js'
 import { draftFontFamily, lineWidthCh, loadSettings, readGuide, saveSettings, type Settings } from './lib/settings.js'
 import { applyTheme } from './lib/theme.js'
@@ -2024,7 +2024,6 @@ export function App() {
     if (latest.current.settings) void checkProgram(latest.current.settings)
   }
 
-  /** The sample draft with its brief, ready for a first Shape read. It keeps its notes and passes like any file. */
   /**
    * Before another draft replaces this one: true when it may go (nothing
    * unsaved, saved now, or the writer let the edits go), false when the
@@ -2130,12 +2129,11 @@ export function App() {
     }
   }
 
+  /** The sample draft, ready for a first Shape read. It keeps its notes and passes like any file. */
   async function openSample() {
     if (!(await leaveDraft())) return
     closeWelcome()
     const path = await samplePath()
-    const key = fileKey(path, SAMPLE_NAME)
-    if (!(await loadBrief(key))) await saveBrief(key, SAMPLE_BRIEF)
     await show(SAMPLE_NAME, path, path && platform.files ? await platform.files.read(path) : SAMPLE_TEXT)
   }
 
@@ -2750,6 +2748,7 @@ export function App() {
             {booted && <Editor
               key={editorKey}
               liveMarkdown={settings?.liveMarkdown ?? true}
+              starter={fileName === SAMPLE_NAME && (!filePath || isSample(filePath)) && drafting.draft === 1}
               doc={initialDoc}
               onReady={onReady}
               onAsk={client && editingPass ? (quote) => askAboutPassage(drafting.draft, quote) : null}

@@ -14,12 +14,15 @@ import { askExtension } from '../editor/ask.js'
 import { contextMenuExtension, spellcheck } from '../editor/contextMenu.js'
 import { steadyFocus } from '../editor/focus.js'
 import { conflictsExtension } from '../editor/conflicts.js'
+import { setStarterCallout, starterCallout } from '../editor/starter.js'
 import { wordCount } from '@stet/core'
 
 export interface EditorProps {
   /** Initial document. Remount (change the `key`) to load another one. */
   doc: string
   liveMarkdown: boolean
+  /** The sample's first draft is open: say whose it is above it. */
+  starter: boolean
   onReady: (view: EditorView) => void
   /** The writer changed the document. Not called for a reload from disk (see `replaceDoc`). */
   onDocChange: () => void
@@ -70,6 +73,7 @@ export function Editor(props: EditorProps) {
           preambleExtension(),
           findExtension(),
           conflictsExtension(),
+          starterCallout(latest.current.starter),
           askExtension(() => latest.current.onAsk),
           contextMenuExtension(() => latest.current.onAsk),
           spellcheck,
@@ -106,6 +110,10 @@ export function Editor(props: EditorProps) {
   useEffect(() => {
     if (editor.current) setLiveMarkdown(editor.current, props.liveMarkdown)
   }, [props.liveMarkdown])
+
+  useEffect(() => {
+    if (editor.current) setStarterCallout(editor.current, props.starter)
+  }, [props.starter])
 
   // Pins live in a gutter outside the content DOM, so their clicks come up through React.
   function onClick(event: MouseEvent<HTMLDivElement>) {
